@@ -373,3 +373,41 @@
   .side-tip { background: linear-gradient(160deg, var(--gold-50), #fff); border-color: #fde68a; } .side-tip .ic { color: #a16207; }
   .kpi .k { background: var(--primary-50); color: var(--primary); }
   .fchip.on { border-color: var(--c); }
+
+  /* ===== swap: yellow is the main fill, navy is the accent (text on yellow stays navy for contrast) ===== */
+  .btn { background: #facc15; color: #172554; box-shadow: 0 6px 16px -8px rgb(234 179 8 / 75%); }
+  .btn:hover { background: #eab308; }
+  .logo { background: linear-gradient(135deg, #fde047, #eab308); color: #172554; box-shadow: 0 6px 14px -6px rgb(234 179 8 / 70%), inset 0 -3px 0 #1e3a8a; }
+  .menu a.on { background: #fef9c3; color: #172554; }
+  .menu a.on::before { background: #1e3a8a; }
+  .menu .count.live { background: #facc15; color: #172554; }
+  .side .brand b span { color: #a16207; }
+  .side-tip { background: linear-gradient(160deg, #eff6ff, #fff); border-color: #dbeafe; } .side-tip .ic { color: #1e3a8a; }
+  .eyebrow { color: #1e3a8a; }
+  .tile, .kpi .k, .feed .fi, .q-num, .avatar { background: #fef9c3; color: #1e3a8a; }
+  .tile.orange { background: #1e3a8a; color: #facc15; }
+  .steps .done .dot { background: #facc15; border-color: #facc15; color: #172554; }
+  .steps .now .dot { border-color: #eab308; color: #854d0e; box-shadow: 0 0 0 4px #fef9c3; }
+  .steps li.done:not(:last-child)::after { background: #fde68a; }
+  .check:has(input:checked) { border-color: #eab308; background: #fefce8; color: #172554; }
+  .check input { accent-color: #eab308; }
+  .bar > i, .progress > i { background: linear-gradient(90deg, #eab308, #facc15); }
+  .progress { background: #fef9c3; }
+  .timer { background: #facc15; color: #172554; }
+  .opt.on { border-color: #eab308; background: #fefce8; box-shadow: 0 0 0 4px rgb(234 179 8 / 18%); }
+  .opt.on .h { background: #facc15; color: #172554; }
+  .nums .c { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1e3a8a; }
+  /* hero + login panel on yellow */
+  .hero { background: radial-gradient(90% 120% at 100% 0%, #fef08a, #facc15 55%, #eab308); color: #172554; }
+  .hero::before { border-color: rgb(30 58 138 / 10%); box-shadow: 0 0 0 60px rgb(30 58 138 / 3%), 0 0 0 120px rgb(30 58 138 / 2%); }
+  .hero .tag { color: #1e3a8a; } .hero .tag::before { background: #1e3a8a; box-shadow: 0 0 0 4px rgb(30 58 138 / 18%); }
+  .hero p { color: #1e3a8a; }
+  .hero .btn.white { background: #1e3a8a; color: #fff; box-shadow: 0 6px 16px -8px rgb(30 58 138 / 70%); } .hero .btn.white:hover { background: #172554; }
+  .hero .btn.glass { background: rgb(255 255 255 / 45%); border-color: rgb(30 58 138 / 25%); color: #172554; } .hero .btn.glass:hover { background: rgb(255 255 255 / 70%); }
+  .sheet-art .badge { background: #1e3a8a; color: #fff; }
+  .sheet-art .ok { background: #1e3a8a; color: #facc15; }
+  .sheet-art .op.on { border-color: #1e3a8a; background: #eff6ff; } .sheet-art .op.on i { background: #1e3a8a; }
+  .auth-hero { background: radial-gradient(120% 90% at 0% 0%, #fef08a 0%, #facc15 45%, #eab308 100%); color: #172554; }
+  .auth-hero::after { background: radial-gradient(circle, rgb(30 58 138 / 22%), transparent 65%); }
+  .auth-hero p, .feat span { color: #1e3a8a; }
+  .feat .tile { background: rgb(30 58 138 / 10%); color: #1e3a8a; }
