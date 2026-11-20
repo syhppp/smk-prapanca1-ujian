@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
 import { blocksFromTxt } from "@/lib/import/blocks";
 import { parseQuestions, type ParsedQuestion } from "@/lib/import/parse";
 import { simpanSoalChunk } from "./actions";
@@ -106,60 +107,76 @@ export default function ImportClient({ examId, locked }: { examId: string; locke
 
   const errCount = qs?.filter((q) => q.errors.length).length ?? 0;
 
-  if (locked) return <p className="card text-sm text-slate-600">Ujian sudah dikerjakan siswa, jadi soal tidak bisa diimpor ulang. Kunci jawaban PG masih bisa dibetulkan di bawah.</p>;
+  if (locked)
+    return (
+      <div className="note warn" style={{ marginBottom: 20 }}>
+        <Icon name="lock" />
+        <div>Ujian sudah dikerjakan siswa, jadi soal tidak bisa diimpor ulang. <b>Kunci jawaban PG masih bisa dibetulkan</b> di bawah — nilai dihitung ulang otomatis.</div>
+      </div>
+    );
 
   return (
-    <div className="card space-y-3">
-      <h2 className="font-semibold">Import soal (.docx atau .txt)</h2>
-      <details className="text-sm">
-        <summary className="cursor-pointer text-blue-700">Lihat format penulisan soal</summary>
-        <pre className="mt-2 overflow-x-auto rounded bg-slate-100 p-3 text-xs">{FORMAT}</pre>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700">
-          <li>Soal diawali nomor (<code>1.</code> atau <code>1)</code>), pilihan diawali huruf A–E, lalu baris <code>Jawaban : B</code>.</li>
-          <li>Soal tanpa pilihan dan tanpa baris Jawaban dianggap <b>esai</b>.</li>
-          <li>Gambar dan tabel di Word ikut terbawa. Rumus Equation Word tidak didukung.</li>
-          <li>Jika memakai penomoran otomatis Word dan pratinjau terlihat salah, ketik nomor dan huruf secara manual.</li>
-        </ul>
-      </details>
-      <div className="flex flex-wrap gap-2 text-sm">
-        <a className="btn-light" href="/template-soal.docx" download>Unduh template .docx</a>
-        <a className="btn-light" href="/template-soal.txt" download>Unduh template .txt</a>
-      </div>
-      <input type="file" accept=".docx,.txt" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} className="block w-full text-sm" />
-      {busy && <p className="text-sm text-slate-600">Memproses…</p>}
-      {warn && <p className="rounded bg-amber-50 p-2 text-sm text-amber-800">{warn}</p>}
-      {msg && <p className="text-sm font-medium" role="status">{msg}</p>}
-
-      {qs && (
-        <div className="space-y-3">
-          <p className="text-sm">
-            Ditemukan <b>{qs.length}</b> soal ({qs.filter((q) => q.jenis === "PG").length} PG, {qs.filter((q) => q.jenis === "ESAI").length} esai).
-            {errCount > 0 && <span className="text-red-600"> {errCount} soal bermasalah — perbaiki file lalu unggah ulang.</span>}
-          </p>
-          <div className="max-h-[28rem] space-y-2 overflow-y-auto">
-            {qs.map((q) => (
-              <div key={q.nomor} className={`rounded border p-2 text-sm ${q.errors.length ? "border-red-400 bg-red-50" : "border-slate-200"}`}>
-                <div className="mb-1 font-semibold">{q.nomor}. {q.jenis}{q.kunci && ` · kunci ${q.kunci}`}</div>
-                <div className="soal" dangerouslySetInnerHTML={{ __html: q.html }} />
-                {q.options.map((o) => (
-                  <div key={o.huruf} className={`soal flex gap-1 ${o.huruf === q.kunci ? "font-semibold text-green-700" : ""}`}>
-                    <span>{o.huruf}.</span><div dangerouslySetInnerHTML={{ __html: o.html }} />
-                  </div>
-                ))}
-                {q.errors.map((e) => <p key={e} className="text-red-600">⚠ {e}</p>)}
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <label className="flex items-center gap-2"><input type="radio" checked={mode === "ganti"} onChange={() => setMode("ganti")} /> Ganti semua soal</label>
-            <label className="flex items-center gap-2"><input type="radio" checked={mode === "tambah"} onChange={() => setMode("tambah")} /> Tambahkan ke soal yang ada</label>
-          </div>
-          <div className="flex gap-2">
-            <button className="btn" disabled={busy || errCount > 0 || qs.length === 0} onClick={simpan}>Simpan</button>
-            <button className="btn-light" disabled={busy} onClick={() => setQs(null)}>Batal</button>
-          </div>
+    <section className="panel">
+      <div className="panel-h">
+        <div className="row"><span className="tile" style={{ width: 40, height: 40 }}><Icon name="upload" /></span><div><h2>Impor soal</h2><p>File Word (.docx) atau teks (.txt)</p></div></div>
+        <div className="row">
+          <a className="btn light sm" href="/template-soal.docx" download><Icon name="download" size="sm" /> Template .docx</a>
+          <a className="btn light sm" href="/template-soal.txt" download><Icon name="download" size="sm" /> Template .txt</a>
         </div>
-      )}
-    </div>
+      </div>
+      <div className="panel-b">
+        <details style={{ marginBottom: 14 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--primary)" }}>Lihat format penulisan soal</summary>
+          <pre>{FORMAT}</pre>
+          <ul className="rules">
+            <li><Icon name="check" size="sm" />Soal diawali nomor (<code>1.</code> atau <code>1)</code>), pilihan diawali huruf A–E, lalu baris <code>Jawaban : B</code>.</li>
+            <li><Icon name="check" size="sm" />Soal tanpa pilihan dan tanpa baris Jawaban dianggap <b>esai</b>.</li>
+            <li><Icon name="check" size="sm" />Gambar dan tabel di Word ikut terbawa. Rumus Equation Word tidak didukung.</li>
+            <li><Icon name="info" size="sm" />Jika memakai penomoran otomatis Word dan pratinjau terlihat salah, ketik nomor dan huruf secara manual.</li>
+          </ul>
+        </details>
+        <label className="file">
+          <Icon name="file" size="lg" />
+          <b>{busy ? "Memproses…" : "Pilih file soal"}</b>
+          <span>.docx atau .txt</span>
+          <input type="file" accept=".docx,.txt" disabled={busy} onChange={(e) => onFile(e.target.files?.[0])} />
+        </label>
+        {warn && <div className="note warn" style={{ marginTop: 12 }}><Icon name="alert" /><div>{warn}</div></div>}
+        {msg && <p className="ok" role="status">{msg}</p>}
+
+        {qs && (
+          <>
+            <div className={`note ${errCount ? "warn" : "info"}`} style={{ margin: "14px 0" }}>
+              <Icon name={errCount ? "alert" : "check"} />
+              <div>Ditemukan <b>{qs.length} soal</b> ({qs.filter((q) => q.jenis === "PG").length} PG, {qs.filter((q) => q.jenis === "ESAI").length} esai).
+                {errCount > 0 ? ` ${errCount} soal bermasalah — perbaiki file lalu unggah ulang.` : " Periksa pratinjau, lalu simpan."}</div>
+            </div>
+            <div style={{ maxHeight: 440, overflowY: "auto", paddingRight: 4 }}>
+              {qs.map((q) => (
+                <div key={q.nomor} className={`card flat q ${q.errors.length ? "bad" : ""}`}>
+                  <div className="q-head">
+                    <span className="q-num">{q.nomor}</span>
+                    <span className={`pill plain ${q.jenis === "PG" ? "p-blue" : "p-orange"}`}>{q.jenis === "PG" ? "Pilihan ganda" : "Esai"}</span>
+                    {q.kunci && <span className="pill p-green plain">Kunci {q.kunci}</span>}
+                  </div>
+                  <div className="soal" dangerouslySetInnerHTML={{ __html: q.html }} />
+                  {q.options.map((o) => (
+                    <div key={o.huruf} className={`q-opt ${o.huruf === q.kunci ? "key" : ""}`}><span className="h">{o.huruf}.</span><div className="soal" dangerouslySetInnerHTML={{ __html: o.html }} /></div>
+                  ))}
+                  {q.errors.map((e) => <p key={e} className="err"><Icon name="alert" size="sm" /> {e}</p>)}
+                </div>
+              ))}
+            </div>
+            <div className="row" style={{ marginTop: 14 }}>
+              <label className="check"><input type="radio" checked={mode === "ganti"} onChange={() => setMode("ganti")} /> Ganti semua soal</label>
+              <label className="check"><input type="radio" checked={mode === "tambah"} onChange={() => setMode("tambah")} /> Tambahkan</label>
+              <span className="spacer" />
+              <button className="btn ghost" disabled={busy} onClick={() => setQs(null)}>Batal</button>
+              <button className="btn" disabled={busy || errCount > 0 || qs.length === 0} onClick={simpan}><Icon name="check" size="sm" /> Simpan soal</button>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }

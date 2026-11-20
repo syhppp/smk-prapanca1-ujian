@@ -1,6 +1,8 @@
 import Link from "next/link";
 import prisma from "@/lib/db";
 import { requireExamOwner } from "@/lib/guru";
+import Icon from "@/components/Icon";
+import PageHead from "@/components/PageHead";
 import KoreksiButtons from "./KoreksiButtons";
 import { tandaiKosongSalah } from "./actions";
 
@@ -26,40 +28,38 @@ export default async function KoreksiPage({ params, searchParams }: { params: Pr
   const isi = answers.filter((a) => (a.teks ?? "").trim());
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold">Koreksi esai: {exam.judul}</h1>
-        <Link href="/guru" className="text-sm text-blue-700 hover:underline">← Ujian saya</Link>
-      </div>
+    <div style={{ maxWidth: 900 }}>
+      <PageHead eyebrow="Koreksi esai" title={exam.judul} sub={`${exam.mapel} · ${exam.jenis} · tandai setiap jawaban Benar atau Salah.`}
+        right={<div className="row"><span className={`pill ${belum ? "p-amber" : "p-green"}`}>{belum} belum dikoreksi</span><Link className="btn light sm" href="/guru/hasil"><Icon name="left" size="sm" /> Hasil</Link></div>} />
       {esai.length === 0 ? (
-        <p className="text-slate-600">Ujian ini tidak punya soal esai.</p>
+        <div className="panel"><div className="empty"><div className="tile"><Icon name="check" /></div>Ujian ini tidak punya soal esai.</div></div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2">
-            {esai.map((q) => (
-              <Link key={q.id} href={`?soal=${q.id}`} className={q.id === soal?.id ? "btn py-1.5" : "btn-light py-1.5"}>Soal {nomor.get(q.id)}</Link>
-            ))}
-            <span className={`ml-auto text-sm font-medium ${belum ? "text-amber-700" : "text-green-700"}`}>{belum} jawaban belum dikoreksi</span>
+          <div className="row" style={{ marginBottom: 16 }}>
+            <nav className="seg" aria-label="Pilih soal esai">
+              {esai.map((q) => (
+                <Link key={q.id} href={`?soal=${q.id}`} className={q.id === soal?.id ? "on" : ""} aria-current={q.id === soal?.id ? "page" : undefined}>Soal {nomor.get(q.id)}</Link>
+              ))}
+            </nav>
+            <span className="spacer" />
+            <form action={tandaiKosongSalah.bind(null, id)}>
+              <button className="btn light sm"><Icon name="x" size="sm" /> Tandai jawaban kosong salah</button>
+            </form>
           </div>
-          <form action={tandaiKosongSalah.bind(null, id)}>
-            <button className="btn-light text-sm">Tandai semua jawaban kosong sebagai salah</button>
-          </form>
           {soal && (
-            <div className="card soal text-sm">
-              <p className="mb-1 font-semibold">Soal {nomor.get(soal.id)}</p>
-              <div dangerouslySetInnerHTML={{ __html: soal.html }} />
+            <div className="card flat q">
+              <div className="q-head"><span className="q-num">{nomor.get(soal.id)}</span><span className="pill plain p-orange">Esai</span></div>
+              <div className="soal" dangerouslySetInnerHTML={{ __html: soal.html }} />
             </div>
           )}
-          {isi.length === 0 && <p className="text-slate-600">Belum ada jawaban untuk soal ini.</p>}
-          <div className="space-y-3">
-            {isi.map((a) => (
-              <div key={a.id} className="card space-y-2">
-                <p className="text-sm font-semibold">{a.attempt.user.nama} <span className="font-normal text-slate-500">· {a.attempt.user.kelas}</span></p>
-                <p className="whitespace-pre-wrap rounded bg-slate-50 p-2">{a.teks}</p>
-                <KoreksiButtons answerId={a.id} awal={a.koreksi} />
-              </div>
-            ))}
-          </div>
+          {isi.length === 0 && <div className="panel"><div className="empty"><div className="tile"><Icon name="file" /></div>Belum ada jawaban untuk soal ini.</div></div>}
+          {isi.map((a) => (
+            <div key={a.id} className="card">
+              <div className="person"><span className="avatar">{a.attempt.user.nama.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span><div><b>{a.attempt.user.nama}</b><span>{a.attempt.user.kelas}</span></div></div>
+              <p style={{ whiteSpace: "pre-wrap", background: "var(--bg)", padding: "12px 14px", borderRadius: 12, margin: "12px 0", lineHeight: 1.6 }}>{a.teks}</p>
+              <KoreksiButtons answerId={a.id} awal={a.koreksi} />
+            </div>
+          ))}
         </>
       )}
     </div>

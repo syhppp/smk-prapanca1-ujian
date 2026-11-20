@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Icon from "@/components/Icon";
 import { setKoreksi } from "./actions";
 
 export default function KoreksiButtons({ answerId, awal }: { answerId: string; awal: boolean | null }) {
@@ -18,13 +19,9 @@ export default function KoreksiButtons({ answerId, awal }: { answerId: string; a
     });
   };
   return (
-    <div className="flex gap-2" aria-busy={pending}>
-      <button onClick={() => pilih(true)} className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${nilai === true ? "border-green-700 bg-green-700 text-white" : "border-green-700 text-green-800"}`} aria-pressed={nilai === true}>
-        ✓ Benar
-      </button>
-      <button onClick={() => pilih(false)} className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${nilai === false ? "border-red-600 bg-red-600 text-white" : "border-red-600 text-red-700"}`} aria-pressed={nilai === false}>
-        ✗ Salah
-      </button>
+    <div className="row" aria-busy={pending}>
+      <button onClick={() => pilih(true)} className={`btn sm ${nilai === true ? "green" : "light"}`} aria-pressed={nilai === true}><Icon name="check" size="sm" /> Benar</button>
+      <button onClick={() => pilih(false)} className={`btn sm ${nilai === false ? "red" : "light"}`} aria-pressed={nilai === false}><Icon name="x" size="sm" /> Salah</button>
     </div>
   );
 }
