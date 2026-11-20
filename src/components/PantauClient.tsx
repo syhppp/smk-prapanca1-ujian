@@ -13,7 +13,7 @@ const ST: Record<RowStatus, [string, string]> = {
   BELUM_MULAI: ["Belum mulai", "p-gray"], MENGERJAKAN: ["Mengerjakan", "p-blue"], TERKUNCI: ["Terkunci", "p-amber"], SELESAI: ["Selesai", "p-green"], DIPUTUS: ["Diputus", "p-red"],
 };
 const CHIPS: [string, string, string][] = [
-  ["", "Semua", "#64748b"], ["MENGERJAKAN", "Mengerjakan", "#0f766e"], ["TERKUNCI", "Terkunci", "#d97706"],
+  ["", "Semua", "#64748b"], ["MENGERJAKAN", "Mengerjakan", "#1e3a8a"], ["TERKUNCI", "Terkunci", "#d97706"],
   ["FLAG", "Ada pelanggaran", "#dc2626"], ["SELESAI", "Selesai", "#15803d"], ["BELUM_MULAI", "Belum mulai", "#94a3b8"],
 ];
 const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();

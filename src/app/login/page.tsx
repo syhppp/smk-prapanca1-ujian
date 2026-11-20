@@ -12,7 +12,7 @@ export default function LoginPage() {
       <section className="auth-hero">
         <div className="brand" style={{ position: "relative", zIndex: 1 }}>
           <span className="logo" style={{ background: "rgb(255 255 255 / 16%)" }}><Icon name="book" /></span>
-          <span>Ujian Sekolah<small style={{ color: "#99f6e4" }}>Platform asesmen sekolah</small></span>
+          <span>Ujian Sekolah<small style={{ color: "#fde68a" }}>Platform asesmen sekolah</small></span>
         </div>
         <div style={{ position: "relative", zIndex: 1, marginTop: 40 }}>
           <h2>Ujian tertata. Siswa tetap fokus.</h2>
@@ -23,7 +23,7 @@ export default function LoginPage() {
             <li><span className="tile"><Icon name="file" /></span><div><b>Impor dari Word</b><span>Soal, gambar, dan tabel terbawa otomatis.</span></div></li>
           </ul>
         </div>
-        <p style={{ position: "relative", zIndex: 1, fontSize: 13, marginTop: 24, color: "#99f6e4" }}>PTS &amp; PAS online</p>
+        <p style={{ position: "relative", zIndex: 1, fontSize: 13, marginTop: 24, color: "#fde68a" }}>PTS &amp; PAS online</p>
       </section>
       <section className="auth-form">
         <div className="box">
