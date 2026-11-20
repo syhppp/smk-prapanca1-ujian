@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Ujian PTS dan PAS online",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1e3a8a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0071e3" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
