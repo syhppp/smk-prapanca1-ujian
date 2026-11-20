@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  GURU
+  SISWA
+}
+
+enum ExamType {
+  PTS
+  PAS
+}
+
+enum QType {
+  PG
+  ESAI
+}
+
+enum AttemptStatus {
+  BERJALAN
+  SELESAI
+  DIPUTUS
+}
+
+model User {
+  id           String      @id @default(cuid())
+  nama         String
+  username     String      @unique
+  passwordHash String
+  role         Role
+  kelas        String?
+  sessions     Session[]
+  exams        Exam[]
+  attempts     Attempt[]
+  violations   Violation[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Exam {
+  id                String      @id @default(cuid())
+  guruId            String
+  guru              User        @relation(fields: [guruId], references: [id])
+  judul             String
+  mapel             String
+  jenis             ExamType
+  kelas             String[]
+  durasiMenit       Int
+  mulai             DateTime
+  selesai           DateTime
+  bobotPG           Int         @default(70)
+  bobotEsai         Int         @default(30)
+  passwordMasuk     String      @default("")
+  passwordKeluar    String      @default("")
+  ambangPelanggaran Int         @default(3)
+  questions         Question[]
+  attempts          Attempt[]
+  violations        Violation[]
+  gambar            Gambar[]
+}
+
+model Question {
+  id      String  @id @default(cuid())
+  examId  String
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  urutan  Int
+  jenis   QType
+  html    String
+  /// {huruf: string, html: string}[]
+  options Json?
+  kunci   String?
+}
+
+model Attempt {
+  id          String        @id @default(cuid())
+  examId      String
+  userId      String
+  exam        Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      AttemptStatus @default(BERJALAN)
+  mulai       DateTime      @default(now())
+  batasWaktu  DateTime
+  terkunci    Boolean       @default(false)
+  lastSeen    DateTime      @default(now())
+  selesaiPada DateTime?
+  answers     Answer[]
+
+  @@unique([examId, userId])
+}
+
+model Answer {
+  id         String   @id @default(cuid())
+  attemptId  String
+  attempt    Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId String
+  pilihan    String?
+  teks       String?
+  ragu       Boolean  @default(false)
+  koreksi    Boolean?
+  updatedAt  DateTime @updatedAt
+
+  @@unique([attemptId, questionId])
+}
+
+/// attemptId is a plain string (not a relation) so the log survives "Buka akses".
+model Violation {
+  id        String   @id @default(cuid())
+  examId    String
+  userId    String
+  attemptId String?
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jenis     String
+  mengunci  Boolean
+  createdAt DateTime @default(now())
+
+  @@index([attemptId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+/// Question images, served from /api/gambar/<id> so the exam payload stays small.
+model Gambar {
+  id     String @id @default(cuid())
+  examId String
+  exam   Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  mime   String
+  data   Bytes
+}

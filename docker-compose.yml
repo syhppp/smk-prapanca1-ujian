@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ujian
+      POSTGRES_PASSWORD: ujian
+      POSTGRES_DB: ujian
+    ports:
+      - "5432:5432"
+    volumes:
+      - ujian-db:/var/lib/postgresql/data
+volumes:
+  ujian-db:
