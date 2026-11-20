@@ -1,14 +1,9 @@
-import Nav from "@/components/Nav";
+import AppShell from "@/components/AppShell";
 import { requireRole } from "@/lib/auth";
+import { menuFor } from "@/lib/menu";
 
+// Admins also reach /guru/* (koreksi, soal, export) and keep their own menu there.
 export default async function GuruLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole("GURU", "ADMIN");
-  const links = [{ href: "/guru", label: "Ujian saya" }, { href: "/guru/ujian/baru", label: "Buat ujian" }];
-  if (user.role === "ADMIN") links.push({ href: "/admin/ujian", label: "Kembali ke Admin" });
-  return (
-    <>
-      <Nav title="Guru" nama={user.nama} links={links} />
-      <main className="mx-auto max-w-5xl p-4">{children}</main>
-    </>
-  );
+  return <AppShell nama={user.nama} role={user.role === "ADMIN" ? "ADMIN" : "GURU"} menu={await menuFor(user)}>{children}</AppShell>;
 }

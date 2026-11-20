@@ -2,28 +2,32 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import prisma from "@/lib/db";
 import { requireRole } from "@/lib/auth";
-import MonitorClient from "./MonitorClient";
+import Icon from "@/components/Icon";
+import LocalTime from "@/components/LocalTime";
+import PageHead from "@/components/PageHead";
+import PantauClient from "@/components/PantauClient";
 import PengaturanForm from "./PengaturanForm";
 
 export default async function AdminUjianDetail({ params }: { params: Promise<{ id: string }> }) {
   await requireRole("ADMIN");
   const { id } = await params;
-  const exam = await prisma.exam.findUnique({ where: { id } });
+  const exam = await prisma.exam.findUnique({ where: { id }, include: { _count: { select: { questions: true } } } });
   if (!exam) notFound();
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold">{exam.mapel} · {exam.jenis} · {exam.judul}</h1>
-        <p className="text-sm text-slate-600">Kelas {exam.kelas.join(", ")} · {exam.durasiMenit} menit</p>
-        <Link href="/admin/ujian" className="text-sm text-blue-700 hover:underline">← Semua ujian</Link>
-      </div>
-      <PengaturanForm
-        id={exam.id}
-        passwordMasuk={exam.passwordMasuk}
-        passwordKeluar={exam.passwordKeluar}
-        ambangPelanggaran={exam.ambangPelanggaran}
+    <>
+      <PageHead
+        eyebrow={`${exam.jenis} · Kelas ${exam.kelas.join(", ")}`}
+        title={`${exam.mapel} · ${exam.judul}`}
+        sub={<>{exam._count.questions} soal · {exam.durasiMenit} menit · <LocalTime iso={exam.mulai.toISOString()} /> – <LocalTime iso={exam.selesai.toISOString()} /></>}
+        right={
+          <div className="row">
+            <a className="btn light sm" href={`/guru/ujian/${exam.id}/export`}><Icon name="download" size="sm" /> Unduh nilai</a>
+            <Link className="btn light sm" href="/admin/ujian"><Icon name="left" size="sm" /> Daftar ujian</Link>
+          </div>
+        }
       />
-      <MonitorClient examId={exam.id} ambang={exam.ambangPelanggaran} />
-    </div>
+      <PengaturanForm id={exam.id} passwordMasuk={exam.passwordMasuk} passwordKeluar={exam.passwordKeluar} ambangPelanggaran={exam.ambangPelanggaran} />
+      <PantauClient examId={exam.id} />
+    </>
   );
 }

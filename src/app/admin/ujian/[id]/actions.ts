@@ -30,6 +30,31 @@ export async function putusAkses(examId: string, userId: string): Promise<void> 
   });
 }
 
+/** Close now: no new starts; running attempts get their deadline moved to now (the 2-minute grace still applies). */
+export async function tutupUjian(examId: string): Promise<void> {
+  await requireRole("ADMIN");
+  const now = new Date();
+  await prisma.exam.update({ where: { id: examId }, data: { selesai: new Date(now.getTime() - 1000) } });
+  await prisma.attempt.updateMany({ where: { examId, status: "BERJALAN", batasWaktu: { gt: now } }, data: { batasWaktu: now } });
+  revalidatePath("/admin", "layout");
+}
+
+/** Open now for the exam's duration plus 30 minutes (keeps a later end if one was already set). */
+export async function bukaUjian(examId: string): Promise<{ ok: boolean; pesan?: string }> {
+  await requireRole("ADMIN");
+  const exam = await prisma.exam.findUnique({ where: { id: examId }, include: { _count: { select: { questions: true } } } });
+  if (!exam) return { ok: false, pesan: "Ujian tidak ditemukan" };
+  if (!exam._count.questions) return { ok: false, pesan: "Ujian belum punya soal" };
+  if (!exam.passwordMasuk || !exam.passwordKeluar) return { ok: false, pesan: "Atur Password Masuk & Keluar dulu" };
+  const now = Date.now();
+  await prisma.exam.update({
+    where: { id: examId },
+    data: { mulai: new Date(Math.min(exam.mulai.getTime(), now)), selesai: new Date(Math.max(exam.selesai.getTime(), now + (exam.durasiMenit + 30) * 60_000)) },
+  });
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
 /** Deletes the attempt and its answers; violations stay as history. The student restarts with full time. */
 export async function bukaAkses(examId: string, userId: string): Promise<void> {
   await requireRole("ADMIN");
