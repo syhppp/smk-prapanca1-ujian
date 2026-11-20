@@ -366,10 +366,15 @@
   .btn.gold, .hero .btn.white { background: var(--gold); color: #00449a; box-shadow: 0 6px 16px -8px rgb(234 179 8 / 70%); }
   .btn.gold:hover, .hero .btn.white:hover { background: var(--gold-600); }
   .menu a.on::before { background: var(--gold); }
-  .menu a.on { background: var(--primary-50); color: var(--primary); }
+  .menu a.on { background: var(--primary-50); color: var(--primary-600); }
   .logo { background: linear-gradient(135deg, #0071e3, #2b8ef0); box-shadow: 0 6px 14px -6px rgb(0 113 227 / 60%), inset 0 -3px 0 var(--gold); }
   .eyebrow { color: #a16207; }
   .timer { background: var(--gold-50); color: #00449a; }
   .side-tip { background: linear-gradient(160deg, var(--gold-50), #fff); border-color: #fde68a; } .side-tip .ic { color: #a16207; }
   .kpi .k { background: var(--primary-50); color: var(--primary); }
   .fchip.on { border-color: var(--c); }
+
+  /* blue text on light grey needs a touch more contrast than the #0071e3 fill (WCAG 4.5:1) */
+  :root { --link: #0066cc; }
+  .btn.ghost, p a, .note a { color: var(--link); }
+  .btn.ghost:hover { color: var(--primary-600); }
