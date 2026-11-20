@@ -1,14 +1,12 @@
 import Link from "next/link";
 import prisma from "@/lib/db";
 import { requireRole } from "@/lib/auth";
-import Nav from "@/components/Nav";
 import { statusEfektif } from "@/lib/attempt";
+import Icon from "@/components/Icon";
+import PageHead from "@/components/PageHead";
 
-const BADGE = {
-  BERJALAN: ["Sedang dikerjakan", "bg-amber-100 text-amber-800"],
-  SELESAI: ["Selesai", "bg-green-100 text-green-800"],
-  DIPUTUS: ["Diputus", "bg-red-100 text-red-800"],
-} as const;
+const BADGE = { BERJALAN: ["Sedang dikerjakan", "p-amber"], SELESAI: ["Selesai", "p-green"], DIPUTUS: ["Diputus", "p-red"] } as const;
+const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export default async function SiswaHome() {
   const user = await requireRole("SISWA");
@@ -16,36 +14,44 @@ export default async function SiswaHome() {
   const exams = await prisma.exam.findMany({
     where: { kelas: { has: user.kelas ?? "" }, mulai: { lte: now }, selesai: { gte: now } },
     orderBy: { mulai: "asc" },
-    include: { attempts: { where: { userId: user.id } } },
+    include: { attempts: { where: { userId: user.id } }, _count: { select: { questions: true } } },
   });
   return (
     <>
-      <Nav title="Ujian" nama={`${user.nama} · ${user.kelas ?? ""}`} links={[]} />
-      <main className="mx-auto max-w-xl space-y-3 p-4">
-        <h1 className="text-xl font-bold">Ujian hari ini</h1>
-        {exams.length === 0 && <p className="text-slate-600">Belum ada ujian yang dibuka untuk kelas Anda.</p>}
+      <header className="topbar">
+        <div className="in">
+          <div className="brand"><span className="logo"><Icon name="book" /></span><span>Ujian Sekolah<small>Ruang ujian siswa</small></span></div>
+          <div className="who">
+            <span className="avatar" aria-hidden="true">{initials(user.nama)}</span>
+            <span className="meta hide-sm"><b>{user.nama}</b><br /><span>{user.kelas}</span></span>
+            <form action="/logout" method="post"><button className="iconbtn" aria-label="Keluar" title="Keluar"><Icon name="logout" /></button></form>
+          </div>
+        </div>
+      </header>
+      <main className="narrow">
+        <PageHead eyebrow={`Halo, ${user.nama.split(" ")[0]}`} title="Ujian hari ini" sub={`Kelas ${user.kelas ?? "-"}`} />
         {exams.map((e) => {
           const a = e.attempts[0];
           const st = a ? statusEfektif(a, now) : null;
           const badge = st ? BADGE[st] : null;
-          const bisa = !st || st === "BERJALAN";
           return (
-            <div key={e.id} className="card">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-semibold">{e.mapel}</p>
-                  <p className="text-sm text-slate-600">{e.jenis} · {e.judul} · {e.durasiMenit} menit</p>
-                </div>
-                {badge && <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${badge[1]}`}>{badge[0]}</span>}
+            <article key={e.id} className="card exam-card">
+              <span className={`tile ${e.jenis === "PAS" ? "orange" : ""}`}><Icon name="book" /></span>
+              <div>
+                <div className="row"><h2 style={{ margin: 0 }}>{e.mapel}</h2>{badge && <span className={`pill ${badge[1]}`}>{badge[0]}</span>}</div>
+                <p className="mut" style={{ margin: "2px 0 0" }}>{e.jenis} · {e.judul}</p>
+                <div className="meta-row"><span><Icon name="clock" size="sm" /> {e.durasiMenit} menit</span><span><Icon name="file" size="sm" /> {e._count.questions} soal</span></div>
               </div>
-              {bisa && (
-                <Link href={`/siswa/ujian/${e.id}`} className="btn mt-3 w-full">
-                  {st === "BERJALAN" ? "Lanjutkan" : "Mulai ujian"}
-                </Link>
+              {(!st || st === "BERJALAN") && (
+                <div className="actions" style={{ border: 0, paddingTop: 4 }}>
+                  <Link href={`/siswa/ujian/${e.id}`} className="btn block">{st ? "Lanjutkan ujian" : "Mulai ujian"} <Icon name="arrow" size="sm" /></Link>
+                </div>
               )}
-            </div>
+            </article>
           );
         })}
+        {!exams.length && <div className="card"><div className="empty"><div className="tile"><Icon name="cal" /></div>Belum ada ujian yang dibuka untuk kelas Anda.</div></div>}
+        <div className="note info"><Icon name="shield" /><div>Selama ujian, jangan pindah aplikasi, membuka tab lain, atau menekan tombol kembali/Home. Layar akan terkunci dan tercatat sebagai pelanggaran.</div></div>
       </main>
     </>
   );

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { StudentQuestion } from "@/lib/exam-access";
 import { kumpulkan } from "@/lib/kumpulkan";
+import Icon from "@/components/Icon";
+import { toast } from "@/lib/ui";
 import { useAutosave } from "./useAutosave";
 import { useLockMode } from "./useLockMode";
 
@@ -141,44 +143,108 @@ export default function ExamClient(props: { examId: string; judul: string; duras
     } else setPesan(d.error ?? "Gagal");
   }
 
+  // ---------- comfort: font size, swipe/arrow navigation, time warnings ----------
+  const [fs, setFs] = useState(17);
+  const [gf, setGf] = useState<"" | "belum" | "ragu">("");
+  const [flash, setFlash] = useState(0);
+  const warned = useRef(new Set<number>());
+  useEffect(() => {
+    try {
+      setFs(Number(localStorage.getItem("ujian-fs")) || 17);
+    } catch {}
+  }, []);
+  const ukuran = (d: number) => {
+    const v = Math.min(24, Math.max(14, fs + d));
+    setFs(v);
+    try {
+      localStorage.setItem("ujian-fs", String(v));
+    } catch {}
+  };
+  const jawab = (qid: string, patch: Parameters<typeof ubah>[1]) => {
+    ubah(qid, patch);
+    setFlash((n) => n + 1);
+  };
+  const step = useCallback(
+    (d: number) => setIdx((i) => (terkunci || gridOpen || konfirmasi ? i : Math.min(questions.length - 1, Math.max(0, i + d)))),
+    [terkunci, gridOpen, konfirmasi, questions.length],
+  );
+  useEffect(() => {
+    if (!aktif) return;
+    let x = 0, y = 0;
+    const ts = (e: TouchEvent) => ((x = e.touches[0].clientX), (y = e.touches[0].clientY));
+    const te = (e: TouchEvent) => {
+      if ((e.target as HTMLElement).id === "teks") return;
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 50) step(dx < 0 ? 1 : -1);
+    };
+    const kd = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.id === "teks" || t.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    document.addEventListener("touchstart", ts, { passive: true });
+    document.addEventListener("touchend", te);
+    document.addEventListener("keydown", kd);
+    return () => (document.removeEventListener("touchstart", ts), document.removeEventListener("touchend", te), document.removeEventListener("keydown", kd));
+  }, [aktif, step]);
+  useEffect(() => {
+    if (!aktif || !deadline) return;
+    for (const m of [10, 5, 1])
+      if (sisa <= m * 60_000 && sisa > (m - 1) * 60_000 && !warned.current.has(m)) {
+        warned.current.add(m);
+        toast(`Sisa waktu ${m} menit`, "warn");
+      }
+  }, [aktif, deadline, sisa]);
+  useEffect(() => {
+    window.scrollTo(0, 0); // braces: newer browsers return a Promise from scrollTo, which React rejects as a cleanup
+  }, [idx]);
+
   // ---------- screens ----------
   if (fase === "selesai" || fase === "diputus" || fase === "error") {
     const [judul, isi] =
-      fase === "selesai" ? ["Jawaban sudah dikumpulkan", "Terima kasih. Anda tidak bisa mengubah jawaban lagi."]
-      : fase === "diputus" ? ["Akses Anda diputus", "Hubungi pengawas."]
+      fase === "selesai" ? ["Jawaban sudah dikumpulkan", "Terima kasih. Jawaban Anda tersimpan dan tidak bisa diubah lagi."]
+      : fase === "diputus" ? ["Akses Anda diputus", "Silakan hubungi pengawas ujian."]
       : ["Terjadi masalah", pesan];
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6 text-center">
-        <h1 className={`text-2xl font-bold ${fase === "diputus" ? "text-red-600" : ""}`}>{judul}</h1>
-        <p className="text-slate-600">{isi}</p>
+      <div className="done">
+        <div className={`lock-ic ${fase === "selesai" ? "ok" : ""}`}><Icon name={fase === "selesai" ? "check" : fase === "diputus" ? "x" : "alert"} size="lg" /></div>
+        <h1>{judul}</h1>
+        <p className="sub" style={{ margin: "8px 0 24px" }}>{isi}</p>
         {fase === "error" ? (
-          <button className="btn" onClick={() => location.reload()}>Coba lagi</button>
+          <button className="btn" onClick={() => location.reload()}><Icon name="refresh" size="sm" /> Coba lagi</button>
         ) : (
-          <Link href="/siswa" className="btn-light">Kembali ke daftar ujian</Link>
+          <Link href="/siswa" className="btn light"><Icon name="left" size="sm" /> Kembali ke daftar ujian</Link>
         )}
-      </main>
+      </div>
     );
   }
 
   if (fase === "masuk" || fase === "memuat") {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-4 p-4">
-        <div className="text-center">
-          <h1 className="text-xl font-bold">{props.judul}</h1>
-          <p className="text-slate-600">{props.nama} · {props.durasiMenit} menit</p>
+      <main className="narrow" style={{ paddingTop: "6vh" }}>
+        <Link href="/siswa" className="btn ghost sm"><Icon name="left" size="sm" /> Kembali</Link>
+        <div className="card" style={{ marginTop: 12, textAlign: "center" }}>
+          <span className="tile" style={{ margin: "0 auto 12px" }}><Icon name="book" /></span>
+          <h1>{props.judul}</h1>
+          <p className="sub">{props.nama} · {props.durasiMenit} menit</p>
+          {fase === "memuat" ? (
+            <p className="mut" style={{ marginTop: 20 }}>Memuat soal…</p>
+          ) : (
+            <form action={mulai} style={{ textAlign: "left", marginTop: 18 }}>
+              <label className="l" htmlFor="pm">Password Masuk</label>
+              <input id="pm" name="password" className="i" autoComplete="off" placeholder="Minta ke pengawas" required />
+              <ul className="rules">
+                <li><Icon name="check" size="sm" />Jawaban tersimpan otomatis setiap kali dipilih.</li>
+                <li><Icon name="lock" size="sm" />Pindah aplikasi, tab, atau tombol kembali akan mengunci layar.</li>
+                <li><Icon name="clock" size="sm" />Waktu tetap berjalan walaupun layar terkunci.</li>
+              </ul>
+              <label className="check" style={{ borderRadius: 12, width: "100%" }}><input type="checkbox" required /> Saya siap mengerjakan dengan jujur</label>
+              {pesan && <p className="err" role="alert">{pesan}</p>}
+              <button className="btn block" style={{ marginTop: 14 }}><Icon name="send" size="sm" /> Mulai ujian</button>
+            </form>
+          )}
         </div>
-        {fase === "memuat" ? (
-          <p className="text-center text-slate-600">Memuat soal…</p>
-        ) : (
-          <form action={mulai} className="card space-y-3">
-            <label className="label" htmlFor="pm">Password Masuk</label>
-            <input id="pm" name="password" className="input" autoComplete="off" required />
-            <p className="text-xs text-slate-600">Selama ujian jangan pindah aplikasi, membuka tab lain, atau menekan tombol kembali/Home. Layar akan terkunci dan tercatat sebagai pelanggaran.</p>
-            {pesan && <p className="text-sm text-red-600" role="alert">{pesan}</p>}
-            <button className="btn w-full">Mulai ujian</button>
-            <Link href="/siswa" className="block text-center text-sm text-blue-700">Kembali</Link>
-          </form>
-        )}
       </main>
     );
   }
@@ -186,125 +252,125 @@ export default function ExamClient(props: { examId: string; judul: string; duras
   const q = questions[idx];
   const a = q ? answers[q.id] : undefined;
   const dijawab = (id: string) => !!(answers[id]?.pilihan || answers[id]?.teks?.trim());
-  const belum = questions.filter((x) => !dijawab(x.id)).length;
-  const ragu = questions.filter((x) => answers[x.id]?.ragu).length;
+  const nDij = questions.filter((x) => dijawab(x.id)).length;
+  const nRagu = questions.filter((x) => answers[x.id]?.ragu).length;
 
   return (
-    <div className="flex min-h-dvh select-none flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white px-3 py-2">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{props.judul}</p>
-          <p className={`text-xs ${pending ? "text-amber-700" : "text-green-700"}`}>{pending ? `Menunggu sinyal… (${pending})` : "Tersimpan"}</p>
+    <div className="noselect">
+      <header className="ex-top">
+        <div className="in">
+          <div className="ex-title">
+            <b>{props.judul}</b>
+            {pending ? (
+              <span className="saved" style={{ color: "var(--warn)" }}><Icon name="wifi" size="sm" /> Menunggu sinyal… ({pending})</span>
+            ) : (
+              <span key={flash} className={`saved ${flash ? "flash" : ""}`}><Icon name="check" size="sm" /> Tersimpan · {nDij}/{questions.length}</span>
+            )}
+          </div>
+          <div className="fsz" role="group" aria-label="Ukuran huruf">
+            <button onClick={() => ukuran(-2)} aria-label="Perkecil huruf">A−</button>
+            <button onClick={() => ukuran(2)} aria-label="Perbesar huruf">A+</button>
+          </div>
+          <span className={`timer ${sisa < 5 * 60_000 ? "low" : ""}`} role="timer" aria-label="Sisa waktu"><Icon name="clock" size="sm" />{deadline ? fmt(sisa) : "--:--"}</span>
         </div>
-        <span className={`rounded-lg px-2 py-1 font-mono text-lg font-bold ${sisa < 5 * 60_000 ? "bg-red-100 text-red-700" : "bg-slate-100"}`} aria-label="Sisa waktu">
-          {deadline ? fmt(sisa) : "--:--"}
-        </span>
+        <div className="progress" aria-hidden="true"><i style={{ width: `${questions.length ? (nDij / questions.length) * 100 : 0}%` }} /></div>
       </header>
 
-      {!fullscreen && (
-        <button onClick={masukFullscreen} className="bg-amber-100 py-2 text-sm text-amber-900">Kembali ke layar penuh</button>
-      )}
+      {!fullscreen && <button className="fsbar" onClick={masukFullscreen}><Icon name="max" size="sm" /> Kembali ke layar penuh</button>}
 
       {q && !terkunci && (
-        <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-40">
-          <p className="mb-2 text-sm font-semibold text-slate-600">Soal {idx + 1} dari {questions.length}</p>
-          <div className="soal text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: q.html }} />
+        <div className="ex-body" style={{ ["--qfs" as string]: `${fs}px` }}>
+          <div className="q-label"><span className="q-num">{idx + 1}</span>Soal {idx + 1} dari {questions.length}{a?.ragu && <span className="pill p-amber">Ragu-ragu</span>}</div>
+          <div className="q-card soal" dangerouslySetInnerHTML={{ __html: q.html }} />
           {q.jenis === "PG" ? (
-            <div className="mt-4 space-y-2">
+            <div className="opts" role="radiogroup" aria-label="Pilihan jawaban">
               {q.options.map((o) => {
                 const on = a?.pilihan === o.huruf;
                 return (
-                  <button
-                    key={o.huruf}
-                    onClick={() => ubah(q.id, { pilihan: o.huruf, ragu: a?.ragu ?? false })}
-                    className={`flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left ${on ? "border-blue-600 bg-blue-50" : "border-slate-200 bg-white"}`}
-                    aria-pressed={on}
-                  >
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold ${on ? "bg-blue-600 text-white" : "bg-slate-100"}`}>{o.huruf}</span>
-                    <span className="soal pt-1" dangerouslySetInnerHTML={{ __html: o.html }} />
+                  <button key={o.huruf} className={`opt ${on ? "on" : ""}`} role="radio" aria-checked={on} onClick={() => jawab(q.id, { pilihan: o.huruf, ragu: a?.ragu ?? false })}>
+                    <span className="h">{o.huruf}</span>
+                    <span className="soal" dangerouslySetInnerHTML={{ __html: o.html }} />
                   </button>
                 );
               })}
             </div>
           ) : (
-            <textarea
-              className="input mt-4 min-h-48 select-text"
-              placeholder="Tulis jawaban Anda…"
-              value={a?.teks ?? ""}
-              onChange={(e) => ubah(q.id, { teks: e.target.value, ragu: a?.ragu ?? false })}
-            />
+            <>
+              <label className="l" htmlFor="teks" style={{ marginTop: 16 }}>Jawaban Anda</label>
+              <textarea id="teks" className="i" placeholder="Tulis jawaban di sini…" style={{ minHeight: 200, userSelect: "text", WebkitUserSelect: "text" }}
+                value={a?.teks ?? ""} onChange={(e) => ubah(q.id, { teks: e.target.value, ragu: a?.ragu ?? false })} />
+            </>
           )}
-        </main>
+          <p className="swipe-hint">Geser layar ke kiri/kanan untuk pindah soal</p>
+        </div>
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white p-2">
-        <div className="mx-auto grid max-w-2xl grid-cols-4 gap-2 text-sm">
-          <button className="btn-light px-2" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>‹ Sebelumnya</button>
-          <button
-            className={`rounded-lg px-2 py-2.5 font-medium ${a?.ragu ? "bg-amber-400 text-amber-950" : "border border-amber-400 text-amber-800"}`}
-            onClick={() => q && ubah(q.id, { ragu: !a?.ragu })}
-          >
-            Ragu-ragu
-          </button>
-          <button className="btn-light px-2" onClick={() => setGridOpen(true)}>Nomor</button>
+      <nav className="ex-nav" aria-label="Navigasi soal">
+        <div className="g">
+          <button className="btn light" disabled={idx === 0} onClick={() => step(-1)}><Icon name="left" /><span>Sebelumnya</span></button>
+          <button className={`btn ragu ${a?.ragu ? "on" : ""}`} aria-pressed={!!a?.ragu} onClick={() => q && jawab(q.id, { ragu: !a?.ragu })}><Icon name="flag" /><span>Ragu</span></button>
+          <button className="btn light" onClick={() => setGridOpen(true)}><Icon name="grid" /><span>Nomor</span></button>
           {idx < questions.length - 1 ? (
-            <button className="btn px-2" onClick={() => setIdx(idx + 1)}>Berikutnya ›</button>
+            <button className="btn" onClick={() => step(1)}><Icon name="right" /><span>Berikutnya</span></button>
           ) : (
-            <button className="btn bg-green-700 px-2 hover:bg-green-800" onClick={() => setKonfirmasi(true)}>Selesai</button>
+            <button className="btn green" onClick={() => setKonfirmasi(true)}><Icon name="send" /><span>Selesai</span></button>
           )}
         </div>
       </nav>
 
       {gridOpen && (
-        <div className="fixed inset-0 z-20 flex items-end bg-black/40" onClick={() => setGridOpen(false)}>
-          <div className="max-h-[70dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <p className="font-semibold">Nomor soal</p>
-              <button className="text-blue-700" onClick={() => setGridOpen(false)}>Tutup</button>
-            </div>
-            <div className="grid grid-cols-6 gap-2 sm:grid-cols-10">
-              {questions.map((x, i) => (
-                <button
-                  key={x.id}
-                  onClick={() => (setIdx(i), setGridOpen(false))}
-                  className={`h-11 rounded-lg border text-sm font-semibold ${
-                    answers[x.id]?.ragu ? "border-amber-400 bg-amber-300" : dijawab(x.id) ? "border-green-600 bg-green-600 text-white" : "border-slate-300 bg-white"
-                  } ${i === idx ? "ring-2 ring-blue-600 ring-offset-1" : ""}`}
-                >
-                  {i + 1}
-                </button>
+        <div className="sheet" onClick={() => setGridOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Nomor soal">
+            <div className="grab" />
+            <div className="row"><h2 style={{ margin: 0 }}>Nomor soal</h2><span className="spacer" /><button className="iconbtn" onClick={() => setGridOpen(false)} aria-label="Tutup"><Icon name="x" /></button></div>
+            <nav className="seg" style={{ marginTop: 12 }} aria-label="Saring nomor">
+              {([["", "Semua"], ["belum", `Belum (${questions.length - nDij})`], ["ragu", `Ragu (${nRagu})`]] as const).map(([v, l]) => (
+                <button key={v} className={gf === v ? "on" : ""} onClick={() => setGf(v)}>{l}</button>
               ))}
+            </nav>
+            <div className="nums">
+              {questions.map((x, i) =>
+                (gf === "belum" && dijawab(x.id)) || (gf === "ragu" && !answers[x.id]?.ragu) ? null : (
+                  <button key={x.id} aria-label={`Soal ${i + 1}`} onClick={() => (setIdx(i), setGridOpen(false))}
+                    className={`${answers[x.id]?.ragu ? "r" : dijawab(x.id) ? "d" : ""} ${i === idx ? "c" : ""}`}>{i + 1}</button>
+                ),
+              )}
             </div>
-            <p className="mt-3 text-xs text-slate-600">Hijau = dijawab · Kuning = ragu-ragu · Putih = belum</p>
-            <button className="btn mt-3 w-full bg-green-700 hover:bg-green-800" onClick={() => (setGridOpen(false), setKonfirmasi(true))}>Selesai ujian</button>
+            <div className="legend"><span><i style={{ background: "var(--success)", borderColor: "var(--success)" }} />Dijawab</span><span><i style={{ background: "#fbbf24", borderColor: "#f59e0b" }} />Ragu-ragu</span><span><i />Belum</span></div>
+            <button className="btn green block" style={{ marginTop: 16 }} onClick={() => (setGridOpen(false), setKonfirmasi(true))}><Icon name="send" size="sm" /> Selesai ujian</button>
           </div>
         </div>
       )}
 
       {konfirmasi && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
-          <div className="card w-full max-w-sm space-y-3">
-            <h2 className="text-lg font-bold">Kumpulkan jawaban?</h2>
-            <p className="text-sm">{belum} soal belum dijawab, {ragu} soal ragu-ragu. Setelah dikumpulkan, jawaban tidak bisa diubah.</p>
-            {pesan && <p className="text-sm text-red-600">{pesan}</p>}
-            <div className="flex gap-2">
-              <button className="btn-light flex-1" onClick={() => setKonfirmasi(false)}>Batal</button>
-              <button className="btn flex-1 bg-green-700 hover:bg-green-800" onClick={selesai}>Ya, kumpulkan</button>
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+          <div className="card">
+            <h2 id="mt">Kumpulkan jawaban?</h2>
+            <p className="mut" style={{ margin: 0 }}>Setelah dikumpulkan, jawaban tidak bisa diubah lagi.</p>
+            <div className="sum">
+              <div><b style={{ color: "var(--success)" }}>{nDij}</b><span>Dijawab</span></div>
+              <div><b style={{ color: "var(--danger)" }}>{questions.length - nDij}</b><span>Belum</span></div>
+              <div><b style={{ color: "#b45309" }}>{nRagu}</b><span>Ragu-ragu</span></div>
+            </div>
+            {pesan && <p className="err">{pesan}</p>}
+            <div className="row">
+              <button className="btn light" style={{ flex: 1 }} onClick={() => setKonfirmasi(false)}>Periksa lagi</button>
+              <button className="btn green" style={{ flex: 1 }} onClick={selesai}><Icon name="send" size="sm" /> Kumpulkan</button>
             </div>
           </div>
         </div>
       )}
 
       {terkunci && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 p-4" role="alertdialog" aria-modal="true">
-          <form action={bukaKunci} className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 text-center">
-            <p className="text-4xl" aria-hidden>🔒</p>
-            <h2 className="text-xl font-bold">Ujian terkunci</h2>
-            <p className="text-sm text-slate-600">Anda meninggalkan halaman ujian. Panggil pengawas untuk memasukkan Password Keluar.</p>
-            <input name="password" type="password" className="input text-center" placeholder="Password Keluar" autoComplete="off" required />
-            {pesan && <p className="text-sm text-red-600" role="alert">{pesan}</p>}
-            <button className="btn w-full">Buka</button>
-            <p className="text-xs text-slate-500">Waktu ujian tetap berjalan: {deadline ? fmt(sisa) : "--:--"}</p>
+        <div className="lock" role="alertdialog" aria-modal="true" aria-labelledby="lt">
+          <form action={bukaKunci} className="card">
+            <div className="lock-ic"><Icon name="lock" size="lg" /></div>
+            <h2 id="lt" style={{ fontSize: 22 }}>Ujian terkunci</h2>
+            <p className="mut" style={{ margin: "6px 0 18px" }}>Anda meninggalkan halaman ujian. Panggil pengawas untuk memasukkan <b>Password Keluar</b>.</p>
+            <input name="password" type="password" className="i" placeholder="Password Keluar" aria-label="Password Keluar" style={{ textAlign: "center", fontSize: 18, letterSpacing: ".1em" }} autoComplete="off" required />
+            {pesan && <p className="err" role="alert">{pesan}</p>}
+            <button className="btn block" style={{ marginTop: 12 }}><Icon name="unlock" size="sm" /> Buka kunci</button>
+            <p className="mut" style={{ margin: "14px 0 0", display: "flex", gap: 6, justifyContent: "center", alignItems: "center" }}><Icon name="clock" size="sm" /> Waktu tetap berjalan · <b>{deadline ? fmt(sisa) : "--:--"}</b></p>
           </form>
         </div>
       )}

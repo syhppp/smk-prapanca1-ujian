@@ -13,7 +13,9 @@ const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0
 export default function AppShell({ nama, role, menu, children }: { nama: string; role: "ADMIN" | "GURU"; menu: MenuItem[]; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    setOpen(false);
+  }, [path]);
   // longest matching href wins, so /admin/ujian/x highlights "Daftar ujian", not "Ringkasan"
   const active = menu.filter((m) => path === m.href || path.startsWith(m.href + "/")).sort((a, b) => b.href.length - a.href.length)[0];
   const today = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });

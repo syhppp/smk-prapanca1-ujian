@@ -1,26 +1,51 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import Icon from "@/components/Icon";
 import { login } from "./actions";
 
 export default function LoginPage() {
   const [error, action, pending] = useActionState(login, null);
+  const [show, setShow] = useState(false);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center p-4">
-      <h1 className="mb-1 text-center text-2xl font-bold">Ujian Sekolah</h1>
-      <p className="mb-6 text-center text-slate-600">PTS &amp; PAS Online</p>
-      <form action={action} className="card space-y-4">
-        <div>
-          <label className="label" htmlFor="username">Username</label>
-          <input className="input" id="username" name="username" autoComplete="username" autoCapitalize="none" required />
+    <div className="auth">
+      <section className="auth-hero">
+        <div className="brand" style={{ position: "relative", zIndex: 1 }}>
+          <span className="logo" style={{ background: "rgb(255 255 255 / 16%)" }}><Icon name="book" /></span>
+          <span>Ujian Sekolah<small style={{ color: "#99f6e4" }}>Platform asesmen sekolah</small></span>
         </div>
-        <div>
-          <label className="label" htmlFor="password">Password</label>
-          <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
+        <div style={{ position: "relative", zIndex: 1, marginTop: 40 }}>
+          <h2>Ujian tertata. Siswa tetap fokus.</h2>
+          <p>PTS dan PAS di HP siswa — jawaban tersimpan otomatis, layar terkunci saat siswa meninggalkan ujian, dan nilai siap di Excel.</p>
+          <ul className="feat">
+            <li><span className="tile"><Icon name="lock" /></span><div><b>Mode terkunci</b><span>Pindah aplikasi atau tab langsung mengunci layar dan tercatat.</span></div></li>
+            <li><span className="tile"><Icon name="radio" /></span><div><b>Pantau langsung</b><span>Lihat siapa yang mengerjakan, selesai, atau melanggar — detik itu juga.</span></div></li>
+            <li><span className="tile"><Icon name="file" /></span><div><b>Impor dari Word</b><span>Soal, gambar, dan tabel terbawa otomatis.</span></div></li>
+          </ul>
         </div>
-        {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-        <button className="btn w-full" disabled={pending}>{pending ? "Memeriksa…" : "Masuk"}</button>
-      </form>
-    </main>
+        <p style={{ position: "relative", zIndex: 1, fontSize: 13, marginTop: 24, color: "#99f6e4" }}>PTS &amp; PAS online</p>
+      </section>
+      <section className="auth-form">
+        <div className="box">
+          <p className="eyebrow">Selamat datang</p>
+          <h1>Masuk ke ruang ujian</h1>
+          <p className="sub">Gunakan username dan password dari sekolah.</p>
+          <form action={action} className="card" style={{ marginTop: 20 }}>
+            <div className="stack">
+              <div><label className="l" htmlFor="username">Username</label><input className="i" id="username" name="username" autoComplete="username" autoCapitalize="none" required /></div>
+              <div>
+                <label className="l" htmlFor="password">Password</label>
+                <div className="pw">
+                  <input className="i" id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required />
+                  <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Sembunyikan password" : "Tampilkan password"}><Icon name={show ? "eyeoff" : "eye"} /></button>
+                </div>
+              </div>
+              {error && <p className="err" role="alert">{error}</p>}
+              <button className="btn block" disabled={pending}>{pending ? "Memeriksa…" : <>Masuk <Icon name="arrow" size="sm" /></>}</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
   );
 }
