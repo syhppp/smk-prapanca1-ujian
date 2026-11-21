@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ujian Sekolah",
+  title: "Ujian Online · SMK Prapanca 1 Surabaya",
+  icons: { icon: "/logo-smk.jpg" },
   description: "Ujian PTS dan PAS online",
 };
 

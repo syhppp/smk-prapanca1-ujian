@@ -20,7 +20,7 @@ export default async function SiswaHome() {
     <>
       <header className="topbar">
         <div className="in">
-          <div className="brand"><span className="logo"><Icon name="book" /></span><span>Ujian Sekolah<small>Ruang ujian siswa</small></span></div>
+          <div className="brand">{/* eslint-disable-next-line @next/next/no-img-element */}<img className="logo-img" src="/logo-smk.jpg" alt="Logo SMK Prapanca 1 Surabaya" width={40} height={40} /><span>SMK Prapanca 1 Surabaya<small>Ruang ujian siswa</small></span></div>
           <div className="who">
             <span className="avatar" aria-hidden="true">{initials(user.nama)}</span>
             <span className="meta hide-sm"><b>{user.nama}</b><br /><span>{user.kelas}</span></span>

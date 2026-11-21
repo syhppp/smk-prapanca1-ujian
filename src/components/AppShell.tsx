@@ -24,8 +24,9 @@ export default function AppShell({ nama, role, menu, children }: { nama: string;
     <div className={`shell ${open ? "drawer-open" : ""}`}>
       <aside className="side" aria-label="Menu utama">
         <div className="brand">
-          <span className="logo"><Icon name="book" /></span>
-          <span><b>Ujian<span>Sekolah</span></b><small>Platform asesmen sekolah</small></span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="logo-img" src="/logo-smk.jpg" alt="Logo SMK Prapanca 1 Surabaya" width={44} height={44} />
+          <span><b>SMK Prapanca 1</b><small>Surabaya · Ujian online</small></span>
         </div>
         <div className="side-label">RUANG KERJA <span className="pill p-green plain">{role === "ADMIN" ? "ADMIN" : "GURU"}</span></div>
         <nav className="menu">
@@ -44,7 +45,7 @@ export default function AppShell({ nama, role, menu, children }: { nama: string;
         </div>
         <div className="side-foot">
           <span className="tile" style={{ width: 36, height: 36, borderRadius: 10 }}><Icon name="cap" size="sm" /></span>
-          <div><b>Ujian Sekolah</b>PTS &amp; PAS online</div>
+          <div><b>SMK Prapanca 1 Surabaya</b>PTS &amp; PAS online</div>
         </div>
       </aside>
       <div className="scrim" onClick={() => setOpen(false)} />
@@ -61,7 +62,7 @@ export default function AppShell({ nama, role, menu, children }: { nama: string;
         </div>
       </header>
       <main className="app"><div className="wrap">{children}</div></main>
-      <footer className="app"><div><span>Ujian Sekolah · ruang ujian yang tertib</span><span>PTS &amp; PAS</span></div></footer>
+      <footer className="app"><div><span>SMK Prapanca 1 Surabaya · ruang ujian yang tertib</span><span>PTS &amp; PAS</span></div></footer>
     </div>
   );
 }
