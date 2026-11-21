@@ -11,7 +11,8 @@ export type ParsedQuestion = {
 
 const NUM = /^\s*(\d+)\s*[.)]\s*/;
 const OPT = /^\s*([A-Ea-e])\s*[.)]\s*/;
-const KEY = /^\s*jawaban\s*:\s*([A-Za-z])\s*\.?\s*$/i;
+// "Jawaban : B" is enough; text after the letter ("B. isi pilihan") is tolerated and ignored.
+const KEY = /^\s*(?:kunci\s+)?(?:jawaban|kunci)\s*[:：]\s*([A-Za-z])(?:\s*[.):\-–].*)?\s*$/i;
 const LETTERS = "ABCDE";
 
 /** Remove a leading marker like "1. " or "A) " from the first text inside the html. */
@@ -43,6 +44,18 @@ export function parseQuestions(blocks: Block[]): ParsedQuestion[] {
     const m = b.text.match(NUM);
     const o = b.text.match(OPT);
     const k = b.text.match(KEY);
+
+    // A key line is a key even when Word auto-numbered it as a list item.
+    if (k && cur) {
+      cur.kunci = k[1].toUpperCase();
+      continue;
+    }
+
+    // A key line is a key even when Word auto-numbered it as a list item.
+    if (k && cur) {
+      cur.kunci = k[1].toUpperCase();
+      continue;
+    }
 
     if (b.list) {
       // Word auto-numbering: the marker is not in the text; use its format and which list it belongs to.
