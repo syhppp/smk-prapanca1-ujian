@@ -52,7 +52,14 @@ export function blocksFromDocxHtml(html: string, formats: ListFormat[] = []): Bl
 
   for (const el of Array.from(doc.body.children)) {
     if (el.tagName === "OL" || el.tagName === "UL") walkList(el);
-    else push(el, false);
+    else if (el.tagName === "P" && el.querySelector("br")) {
+      // Word soft line breaks (Shift+Enter): soal, pilihan, and kunci typed in one paragraph are separate lines
+      for (const part of el.innerHTML.split(/<br\s*\/?>/i)) {
+        const p = doc.createElement("p");
+        p.innerHTML = part;
+        push(p, false);
+      }
+    } else push(el, false);
   }
   return out;
 }

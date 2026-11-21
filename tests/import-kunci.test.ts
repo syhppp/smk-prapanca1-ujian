@@ -21,3 +21,12 @@ test.each([
   const q = run(key);
   expect(q.map((x) => [x.nomor, x.kunci, x.errors.length])).toEqual([[1, "B", 0], [2, "A", 0]]);
 });
+
+test("soal, pilihan, dan kunci dalam satu paragraf dipisah baris baru (Shift+Enter)", () => {
+  const html = "<p>1. Soal satu …<br />A. x<br />B. y<br />C. z<br />JAWABAN : B</p><p>2. Soal dua<br />A. p<br />B. q<br />JAWABAN : A</p>";
+  const q = parseQuestions(blocksFromDocxHtml(html));
+  expect(q.map((x) => [x.nomor, x.jenis, x.kunci, x.options.length, x.errors.length])).toEqual([
+    [1, "PG", "B", 3, 0],
+    [2, "PG", "A", 2, 0],
+  ]);
+});
