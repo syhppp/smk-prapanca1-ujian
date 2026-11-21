@@ -8,6 +8,7 @@ import LocalTime from "@/components/LocalTime";
 import { ask, toast } from "@/lib/ui";
 import type { ExamCard } from "@/lib/pantau";
 import { bukaUjian, tutupUjian } from "@/app/admin/ujian/[id]/actions";
+import { hapusUjianPermanen } from "@/app/guru/ujian/actions";
 
 function status(e: ExamCard) {
   const now = Date.now();
@@ -34,6 +35,18 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
     const r = await bukaUjian(e.id);
     if (!r.ok) return toast(r.pesan ?? "Gagal membuka ujian", "err");
     toast("Ujian dibuka");
+    router.refresh();
+  }
+
+  async function hapus(e: ExamCard) {
+    const ada = e.peserta > 0 && e.kumpul + e.aktif > 0;
+    const msg = ada
+      ? `"${e.judul}" beserta soal, jawaban, nilai, dan catatan pelanggaran siswa dihapus permanen. Unduh Excel dulu bila hasilnya masih dibutuhkan.`
+      : `"${e.judul}" beserta semua soalnya dihapus permanen.`;
+    if (!(await ask("Hapus ujian ini?", msg, "Hapus ujian", true))) return;
+    const r = await hapusUjianPermanen(e.id);
+    if (!r.ok) return toast(r.pesan ?? "Gagal menghapus ujian", "err");
+    toast("Ujian dihapus");
     router.refresh();
   }
 
@@ -79,6 +92,7 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
               <div className="row" style={{ gap: 6 }}>
                 <Link className="btn ghost sm" href={`/guru/ujian/${e.id}/koreksi`}><Icon name="check" size="sm" /> Koreksi esai</Link>
                 <a className="btn ghost sm" href={`/guru/ujian/${e.id}/export`}><Icon name="download" size="sm" /> Excel</a>
+                {s.k !== "buka" && <button className="btn ghost sm" style={{ color: "var(--danger)", marginLeft: "auto" }} onClick={() => hapus(e)}><Icon name="trash" size="sm" /> Hapus</button>}
               </div>
               <div className="acts">
                 {admin ? (

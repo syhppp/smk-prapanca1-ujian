@@ -43,6 +43,17 @@ export async function simpanUjian(_p: FormResult, form: FormData): Promise<FormR
   redirect(`/guru/ujian/${exam.id}/soal`);
 }
 
+/** Hapus ujian yang tak terpakai dari daftar, termasuk yang sudah punya hasil. Ditolak bila masih ada siswa yang mengerjakan. */
+export async function hapusUjianPermanen(id: string): Promise<{ ok: boolean; pesan?: string }> {
+  await requireExamOwner(id);
+  const aktif = await prisma.attempt.count({ where: { examId: id, status: "BERJALAN" } });
+  if (aktif > 0) return { ok: false, pesan: `${aktif} siswa masih mengerjakan. Tutup ujian dulu.` };
+  await prisma.exam.delete({ where: { id } });
+  revalidatePath("/guru");
+  revalidatePath("/admin/ujian");
+  return { ok: true };
+}
+
 export async function hapusUjian(form: FormData): Promise<void> {
   const id = String(form.get("id"));
   await requireExamOwner(id);
