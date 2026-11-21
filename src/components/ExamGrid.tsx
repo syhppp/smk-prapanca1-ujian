@@ -85,13 +85,16 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
               {(!e.pg && !e.esai) || !e.adaPassword || e.terkunci > 0 ? (
                 <div className="chipsum">
                   {!e.pg && !e.esai && <span className="pill p-red">Belum ada soal</span>}
-                  {!e.adaPassword && <span className="pill p-amber">{admin ? "Password belum diatur" : "Menunggu password admin"}</span>}
+                  {!e.adaPassword && (admin
+                    ? <Link className="pill p-amber" href={`/admin/ujian/${e.id}#password`}>Password belum diatur</Link>
+                    : <span className="pill p-amber">Menunggu password admin</span>)}
                   {e.terkunci > 0 && <span className="pill p-red">{e.terkunci} terkunci</span>}
                 </div>
               ) : null}
               <div className="row" style={{ gap: 6 }}>
                 <Link className="btn ghost sm" href={`/guru/ujian/${e.id}/koreksi`}><Icon name="check" size="sm" /> Koreksi esai</Link>
                 <a className="btn ghost sm" href={`/guru/ujian/${e.id}/export`}><Icon name="download" size="sm" /> Excel</a>
+                {admin && <Link className="btn ghost sm" href={`/admin/ujian/${e.id}#password`}><Icon name="key" size="sm" /> Password</Link>}
                 {s.k !== "buka" && <button className="btn ghost sm" style={{ color: "var(--danger)", marginLeft: "auto" }} onClick={() => hapus(e)}><Icon name="trash" size="sm" /> Hapus</button>}
               </div>
               <div className="acts">

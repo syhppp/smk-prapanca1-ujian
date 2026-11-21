@@ -11,7 +11,7 @@ export default function PengaturanForm(p: { id: string; passwordMasuk: string; p
     if (r?.ok) toast(r.pesan);
   }, [r]);
   return (
-    <form action={action} className="panel">
+    <form id="password" action={action} className="panel" style={{ scrollMarginTop: 80 }}>
       <div className="panel-h">
         <div className="row">
           <span className="tile" style={{ width: 40, height: 40 }}><Icon name="key" /></span>
