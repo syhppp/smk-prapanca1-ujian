@@ -5,6 +5,7 @@ import { statusEfektif, terindikasi } from "@/lib/attempt";
 import { activityFeed, examStatus } from "@/lib/pantau";
 import Icon from "@/components/Icon";
 import AutoRefresh from "@/components/AutoRefresh";
+import Tilt from "@/components/Tilt";
 import { Feed } from "@/components/PantauClient";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,13 @@ export default async function Ringkasan() {
     [exams.length > 0 && tanpaPw === 0, "Atur Password Masuk & Keluar", tanpaPw ? `${tanpaPw} ujian belum punya password` : exams.length ? "Semua ujian sudah punya password" : "Belum ada ujian", "/admin/ujian", "Atur password"],
     [selesai > 0, "Pantau saat ujian berlangsung", selesai ? `${selesai} jawaban sudah dikumpulkan` : "Buka Pantau ujian saat siswa mulai mengerjakan", "/admin/pantau", "Buka pantau"],
   ];
+  const stats: [number, string, string, string, string, boolean][] = [
+    [dibuka, "Ujian dibuka", `dari ${exams.length} ujian terjadwal`, "/admin/ujian", "#64d2ff", false],
+    [aktif.length, "Sedang mengerjakan", "siswa di dalam ujian", "/admin/pantau", "#409cff", false],
+    [selesai, "Sudah mengumpulkan", "jawaban masuk", "/admin/hasil", "#30d158", false],
+    [perhatian, "Perlu perhatian", perhatian ? "terkunci atau melanggar, cek Pantau" : "tidak ada masalah", "/admin/pantau", "#ffd60a", perhatian > 0],
+  ];
+  const tinggi = Math.max(1, ...stats.map((s) => s[0]));
   const nowIdx = steps.findIndex((s) => !s[0]);
   const siap = steps.filter((s) => s[0]).length;
 
@@ -50,15 +58,28 @@ export default async function Ringkasan() {
         <Link className="btn" href="/admin/pantau"><Icon name="radio" size="sm" /> Pantau ujian</Link>
       </div>
 
-      <section className="board" aria-labelledby="board-h">
-        <p className="board-h" id="board-h"><span className="pulse" aria-hidden="true" /> Keadaan sekarang <span>diperbarui otomatis</span></p>
-        <div className="board-grid">
-          <Link className="tally" href="/admin/ujian"><b>{dibuka}</b><span>Ujian dibuka</span><small>dari {exams.length} ujian terjadwal</small></Link>
-          <Link className="tally" href="/admin/pantau"><b>{aktif.length}</b><span>Sedang mengerjakan</span><small>siswa di dalam ujian</small></Link>
-          <Link className="tally" href="/admin/hasil"><b>{selesai}</b><span>Sudah mengumpulkan</span><small>jawaban masuk</small></Link>
-          <Link className={`tally ${perhatian ? "alert" : ""}`} href="/admin/pantau"><b>{perhatian}</b><span>Perlu perhatian</span><small>{perhatian ? "terkunci atau melanggar, cek Pantau" : "tidak ada masalah"}</small></Link>
+      <Tilt className="board board3d" aria-labelledby="board-h">
+        <div>
+          <p className="board-h" id="board-h"><span className="pulse" aria-hidden="true" /> Keadaan sekarang <span>diperbarui otomatis</span></p>
+          <div className="board-grid">
+            {stats.map(([n, label, note, href, c, alert]) => (
+              <Link key={label} className={`tally ${alert ? "alert" : ""}`} href={href} style={{ ["--c" as string]: c }}>
+                <b>{n}</b><span><i className="key" aria-hidden="true" />{label}</span><small>{note}</small>
+              </Link>
+            ))}
+          </div>
         </div>
-      </section>
+        {/* the same four numbers as isometric towers; height is relative to the largest */}
+        <div className="iso-scene" aria-hidden="true">
+          <div className="iso">
+            {stats.map(([n, label, , , c], i) => (
+              <div key={label} className="tower" style={{ ["--c" as string]: c, ["--h" as string]: `${12 + Math.round((110 * n) / tinggi)}px`, ["--x" as string]: i % 2, ["--y" as string]: Math.floor(i / 2), ["--i" as string]: i }}>
+                <i className="top" /><i className="s1" /><i className="s2" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </Tilt>
 
       <div className="cols">
         <div>
