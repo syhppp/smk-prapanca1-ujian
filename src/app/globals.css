@@ -289,6 +289,10 @@
   .done .lock-ic.ok { background: var(--success-50); color: var(--success); }
   .rules { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; text-align: left; font-size: 14px; color: var(--fg-2); }
   .rules li { display: flex; gap: 10px; align-items: flex-start; } .rules .ic { color: var(--primary); margin-top: 2px; }
+  .ready-list { border: 0; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; } .ready-list .check { width: 100%; border-radius: 14px; }
+  .howto { margin-top: 10px; font-size: 14px; color: var(--fg-2); }
+  .howto summary { cursor: pointer; font-weight: 600; color: var(--link); padding: 6px 0; }
+  .howto ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.5; }
   @keyframes fade { from { opacity: 0; } } @keyframes up { from { transform: translateY(32px); opacity: .6; } } @keyframes pop { from { transform: scale(.95); opacity: 0; } }
   .noselect { user-select: none; -webkit-user-select: none; }
   .hide-sm { } @media (max-width: 560px) { .hide-sm { display: none !important; } .topbar .in { gap: 10px; } }

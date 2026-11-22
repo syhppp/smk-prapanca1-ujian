@@ -248,7 +248,22 @@ export default function ExamClient(props: { examId: string; judul: string; duras
                 <li><Icon name="lock" size="sm" />Pindah aplikasi, tab, atau tombol kembali akan mengunci layar.</li>
                 <li><Icon name="clock" size="sm" />Waktu tetap berjalan walaupun layar terkunci.</li>
               </ul>
-              <label className="check" style={{ borderRadius: 12, width: "100%" }}><input type="checkbox" required /> Saya siap mengerjakan dengan jujur</label>
+              {/* a web page cannot see the notification shade, so DND and screen pinning are checked by the student and the supervisor */}
+              <fieldset className="ready-list">
+                <legend className="l">Sebelum mulai</legend>
+                <label className="check"><input type="checkbox" required /> Mode Jangan Ganggu sudah menyala</label>
+                <label className="check"><input type="checkbox" required /> Layar sudah disematkan</label>
+                <label className="check"><input type="checkbox" required /> Saya siap mengerjakan dengan jujur</label>
+              </fieldset>
+              <details className="howto">
+                <summary>Cara menyalakan (lakukan sebelum menekan Mulai ujian)</summary>
+                <ul>
+                  <li><b>Jangan Ganggu:</b> tarik panel notifikasi, ketuk <b>Jangan Ganggu</b>. Di iPhone: buka Pusat Kontrol, ketuk <b>Fokus</b> lalu <b>Jangan Ganggu</b>.</li>
+                  <li><b>Sematkan layar (Android):</b> Pengaturan → Keamanan → <b>Sematkan aplikasi</b>, aktifkan. Buka daftar aplikasi terbaru, ketuk ikon Chrome di atas jendelanya, pilih <b>Sematkan</b>.</li>
+                  <li><b>iPhone:</b> Pengaturan → Aksesibilitas → <b>Akses Terpandu</b>, aktifkan. Di halaman ini tekan tombol samping 3 kali, lalu <b>Mulai</b>.</li>
+                  <li><b>Setelah ujian:</b> Android, tekan dan tahan tombol Kembali dan Ringkasan bersamaan (atau usap ke atas lalu tahan). iPhone, tekan tombol samping 3 kali.</li>
+                </ul>
+              </details>
               {pesan && <p className="err" role="alert">{pesan}</p>}
               <button className="btn block" style={{ marginTop: 14 }}><Icon name="send" size="sm" /> Mulai ujian</button>
             </form>
