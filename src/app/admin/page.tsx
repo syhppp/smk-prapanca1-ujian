@@ -4,14 +4,13 @@ import { requireRole } from "@/lib/auth";
 import { statusEfektif, terindikasi } from "@/lib/attempt";
 import { activityFeed, examStatus } from "@/lib/pantau";
 import Icon from "@/components/Icon";
-import PageHead from "@/components/PageHead";
 import AutoRefresh from "@/components/AutoRefresh";
 import { Feed } from "@/components/PantauClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function Ringkasan() {
-  await requireRole("ADMIN");
+  const user = await requireRole("ADMIN");
   const now = new Date();
   const [exams, guru, siswa, feed, flags] = await Promise.all([
     prisma.exam.findMany({ orderBy: { mulai: "desc" }, include: { _count: { select: { questions: true } }, attempts: true } }),
@@ -28,49 +27,43 @@ export default async function Ringkasan() {
   const dibuka = exams.filter((e) => examStatus(e, now).k === "buka").length;
   const berisi = exams.filter((e) => e._count.questions > 0).length;
   const tanpaPw = exams.filter((e) => !e.passwordMasuk || !e.passwordKeluar).length;
+  // servers run in UTC; the school is in Surabaya (WIB)
+  const tanggal = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
 
   const steps: [boolean, string, string, string, string][] = [
-    [guru > 0 && siswa > 0, "Tambahkan guru & siswa", `${guru} guru · ${siswa} siswa terdaftar`, "/admin/pengguna", "Kelola pengguna"],
+    [guru > 0 && siswa > 0, "Tambahkan guru & siswa", `${guru} guru dan ${siswa} siswa terdaftar`, "/admin/pengguna", "Kelola pengguna"],
     [berisi > 0, "Guru menyiapkan soal", berisi ? `${berisi} ujian sudah berisi soal` : "Guru membuat ujian dan mengimpor soal dari Word", "/admin/ujian", "Lihat ujian"],
     [exams.length > 0 && tanpaPw === 0, "Atur Password Masuk & Keluar", tanpaPw ? `${tanpaPw} ujian belum punya password` : exams.length ? "Semua ujian sudah punya password" : "Belum ada ujian", "/admin/ujian", "Atur password"],
     [selesai > 0, "Pantau saat ujian berlangsung", selesai ? `${selesai} jawaban sudah dikumpulkan` : "Buka Pantau ujian saat siswa mulai mengerjakan", "/admin/pantau", "Buka pantau"],
   ];
   const nowIdx = steps.findIndex((s) => !s[0]);
+  const siap = steps.filter((s) => s[0]).length;
 
   return (
     <>
       <AutoRefresh />
-      <PageHead eyebrow="Pusat asesmen" title="Semua ujian, satu ruang." sub="Persiapkan, laksanakan, dan pantau ujian sekolah dengan lebih teratur."
-        right={<Link className="btn" href="/admin/pantau"><Icon name="radio" size="sm" /> Pantau ujian</Link>} />
-
-      <div className="kpis">
-        <Link href="/admin/ujian" className="kpi click"><span className="t">Total ujian</span><span className="k"><Icon name="clip" /></span><span className="n">{exams.length}</span><span className="d">{dibuka} sedang dibuka</span></Link>
-        <Link href="/admin/pantau" className="kpi click"><span className="t">Peserta aktif</span><span className="k"><Icon name="users" /></span><span className="n">{aktif.length}</span><span className="d">Sedang dalam sesi ujian</span></Link>
-        <Link href="/admin/hasil" className="kpi click"><span className="t">Ujian selesai</span><span className="k"><Icon name="check" /></span><span className="n">{selesai}</span><span className="d">Jawaban telah dikumpulkan</span></Link>
-        <Link href="/admin/pantau" className={`kpi click ${perhatian ? "danger" : ""}`}><span className="t">Perlu perhatian</span><span className="k"><Icon name="shield" /></span><span className="n">{perhatian}</span><span className="d">Terkunci atau terindikasi melanggar</span></Link>
+      <div className="page-head dash-head">
+        <div>
+          <h1>Halo, {user.nama.split(" ")[0]}</h1>
+          <p className="sub">{tanggal}</p>
+        </div>
+        <Link className="btn" href="/admin/pantau"><Icon name="radio" size="sm" /> Pantau ujian</Link>
       </div>
 
-      <section className="hero">
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <span className="tag">Siap untuk asesmen yang lebih baik</span>
-          <h2>Ujian tertata.<br />Siswa tetap fokus.</h2>
-          <p>Dari menyiapkan soal hingga memantau peserta — semua dalam satu ruang kerja.</p>
-          <div className="row">
-            <Link className="btn white" href="/admin/pantau"><Icon name="radio" size="sm" /> Mulai memantau</Link>
-            <Link className="btn glass" href="/admin/hasil"><Icon name="file" size="sm" /> Lihat hasil</Link>
-          </div>
-        </div>
-        <div className="sheet-art" aria-hidden="true">
-          <div className="paper"><div className="ln s" /><div className="ln" /><div className="op"><i /><div className="ln" /></div><div className="op on"><i /><div className="ln" /></div><div className="op"><i /><div className="ln" /></div></div>
-          <div className="badge"><Icon name="shield" size="sm" /> Akses terkendali</div>
-          <div className="ok"><Icon name="check" size="lg" /></div>
+      <section className="board" aria-labelledby="board-h">
+        <p className="board-h" id="board-h"><span className="pulse" aria-hidden="true" /> Keadaan sekarang <span>diperbarui otomatis</span></p>
+        <div className="board-grid">
+          <Link className="tally" href="/admin/ujian"><b>{dibuka}</b><span>Ujian dibuka</span><small>dari {exams.length} ujian terjadwal</small></Link>
+          <Link className="tally" href="/admin/pantau"><b>{aktif.length}</b><span>Sedang mengerjakan</span><small>siswa di dalam ujian</small></Link>
+          <Link className="tally" href="/admin/hasil"><b>{selesai}</b><span>Sudah mengumpulkan</span><small>jawaban masuk</small></Link>
+          <Link className={`tally ${perhatian ? "alert" : ""}`} href="/admin/pantau"><b>{perhatian}</b><span>Perlu perhatian</span><small>{perhatian ? "terkunci atau melanggar, cek Pantau" : "tidak ada masalah"}</small></Link>
         </div>
       </section>
 
       <div className="cols">
         <div>
           <section className="panel">
-            <div className="panel-h"><div><h2>Ujian terbaru</h2><p>Status mengikuti jadwal ujian.</p></div><Link className="btn ghost sm" href="/admin/ujian">Lihat semua <Icon name="right" size="sm" /></Link></div>
+            <div className="panel-h"><div><h2>Ujian</h2><p>Terbaru di atas. Status mengikuti jadwal.</p></div><Link className="btn ghost sm" href="/admin/ujian">Lihat semua <Icon name="right" size="sm" /></Link></div>
             {exams.slice(0, 5).map((e) => {
               const s = examStatus(e, now);
               const done = e.attempts.filter((a) => statusEfektif(a, now) === "SELESAI").length;
@@ -82,7 +75,7 @@ export default async function Ringkasan() {
                 </Link>
               );
             })}
-            {!exams.length && <div className="empty"><div className="tile"><Icon name="clip" /></div>Belum ada ujian.</div>}
+            {!exams.length && <div className="empty"><div className="tile"><Icon name="clip" /></div>Belum ada ujian. Guru membuat ujian dan mengimpor soal dari akun masing-masing.</div>}
           </section>
           <section className="panel">
             <div className="panel-h"><div><h2>Aktivitas terbaru</h2><p>Catatan pengawasan dari semua ujian.</p></div><Link className="btn ghost sm" href="/admin/pantau">Pantau <Icon name="right" size="sm" /></Link></div>
@@ -90,14 +83,17 @@ export default async function Ringkasan() {
           </section>
         </div>
         <section className="panel">
-          <div className="panel-h"><div><h2>Alur persiapan</h2><p>{steps.filter((s) => s[0]).length} dari {steps.length} langkah selesai.</p></div></div>
+          <div className="panel-h">
+            <div><h2>Persiapan ujian</h2><p>{siap === steps.length ? "Semua langkah selesai." : `${siap} dari ${steps.length} langkah selesai.`}</p></div>
+            <span className="meter" role="img" aria-label={`${siap} dari ${steps.length} langkah selesai`}>{steps.map(([ok], i) => <i key={i} className={ok ? "on" : ""} />)}</span>
+          </div>
           <ol className="steps">
             {steps.map(([ok, t, d, href, l], i) => (
-              <li key={t} className={ok ? "done" : i === nowIdx ? "now" : ""}>
+              <li key={t} className={ok ? "ok" : i === nowIdx ? "now" : ""}>
                 <span className="dot">{ok ? <Icon name="check" size="sm" /> : i + 1}</span>
                 <b>{t}</b>
                 <p>{d}</p>
-                {!ok && i === nowIdx && <Link className="btn sm" href={href}>{l} <Icon name="arrow" size="sm" /></Link>}
+                {!ok && i === nowIdx && <Link className="btn sm" href={href}>{l}</Link>}
               </li>
             ))}
           </ol>
