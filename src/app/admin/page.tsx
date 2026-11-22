@@ -5,7 +5,6 @@ import { statusEfektif, terindikasi } from "@/lib/attempt";
 import { activityFeed, examStatus } from "@/lib/pantau";
 import Icon from "@/components/Icon";
 import AutoRefresh from "@/components/AutoRefresh";
-import Tilt from "@/components/Tilt";
 import { Feed } from "@/components/PantauClient";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +42,6 @@ export default async function Ringkasan() {
     [selesai, "Sudah mengumpulkan", "jawaban masuk", "/admin/hasil", "#30d158", false],
     [perhatian, "Perlu perhatian", perhatian ? "terkunci atau melanggar, cek Pantau" : "tidak ada masalah", "/admin/pantau", "#ffd60a", perhatian > 0],
   ];
-  const tinggi = Math.max(1, ...stats.map((s) => s[0]));
   const nowIdx = steps.findIndex((s) => !s[0]);
   const siap = steps.filter((s) => s[0]).length;
 
@@ -58,7 +56,7 @@ export default async function Ringkasan() {
         <Link className="btn" href="/admin/pantau"><Icon name="radio" size="sm" /> Pantau ujian</Link>
       </div>
 
-      <Tilt className="board board3d" aria-labelledby="board-h">
+      <section className="board" aria-labelledby="board-h">
         <div>
           <p className="board-h" id="board-h"><span className="pulse" aria-hidden="true" /> Keadaan sekarang <span>diperbarui otomatis</span></p>
           <div className="board-grid">
@@ -69,17 +67,7 @@ export default async function Ringkasan() {
             ))}
           </div>
         </div>
-        {/* the same four numbers as isometric towers; height is relative to the largest */}
-        <div className="iso-scene" aria-hidden="true">
-          <div className="iso">
-            {stats.map(([n, label, , , c], i) => (
-              <div key={label} className="tower" style={{ ["--c" as string]: c, ["--h" as string]: `${12 + Math.round((110 * n) / tinggi)}px`, ["--x" as string]: i % 2, ["--y" as string]: Math.floor(i / 2), ["--i" as string]: i }}>
-                <i className="top" /><i className="s1" /><i className="s2" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </Tilt>
+      </section>
 
       <div className="cols">
         <div>
