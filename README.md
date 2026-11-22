@@ -14,7 +14,7 @@ Browser di HP maupun laptop **tidak bisa benar-benar mencegah** siswa menekan to
 2. **Kunci layar.** Soal langsung disembunyikan dan layar meminta **Password Keluar**. Status terkunci disimpan di server, jadi memuat ulang halaman tidak bisa melewatinya.
 3. **Catat.** Setiap kejadian tercatat lengkap dengan jenis dan jamnya, termasuk setiap Password Keluar yang salah. Admin langsung melihatnya di layar pantau.
 
-Ada juga kejadian yang **hanya dicatat** tanpa mengunci layar: menarik panel notifikasi, pop-up sistem, dan keluar dari layar penuh.
+Ada juga kejadian yang **hanya dicatat** tanpa mengunci layar: menarik panel notifikasi ("Membuka panel notifikasi", dikenali dari usapan di tepi atas layar yang diambil alih sistem), pop-up sistem atau fokus hilang, dan keluar dari layar penuh. Tarik-untuk-muat-ulang dimatikan selama ujian.
 
 Setelah mencapai ambang pelanggaran (bawaan 3), siswa ditandai merah sebagai "terindikasi melanggar". Siswa **tidak** diputus otomatis; keputusan memutus tetap di tangan admin.
 
