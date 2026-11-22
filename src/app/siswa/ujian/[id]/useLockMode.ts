@@ -32,7 +32,27 @@ export function useLockMode(examId: string, active: boolean, onLock: () => void)
 
     const onVisibility = () => document.visibilityState === "hidden" && lapor("tab_tersembunyi");
     // blur while still visible = notification shade or a system pop-up: logged only
-    const onBlur = () => setTimeout(() => document.visibilityState === "visible" && !document.hasFocus() && lapor("blur"), 300);
+    let fokusHilang = false;
+    const onBlur = () => setTimeout(() => {
+      if (document.visibilityState === "visible" && !document.hasFocus() && !fokusHilang) (fokusHilang = true), lapor("blur");
+    }, 300);
+    // Android Chrome often keeps focus while the shade is pulled, so no blur arrives. Pulling the shade is a swipe
+    // from the very top edge that the system then takes over, which the page sees as touchcancel.
+    let dariAtas = false;
+    const onTouchStart = (e: TouchEvent) => void (dariAtas = e.touches.length === 1 && e.touches[0].clientY < 32);
+    const onTouchEnd = () => void (dariAtas = false);
+    const onTouchCancel = () => {
+      if (dariAtas) lapor("notifikasi");
+      dariAtas = false;
+    };
+    // fallback for a missed blur event: the page is on screen but has lost focus
+    const cekFokus = setInterval(() => {
+      if (document.visibilityState !== "visible" || document.hasFocus()) fokusHilang = false;
+      else if (!fokusHilang) (fokusHilang = true), lapor("blur");
+    }, 1000);
+    // pull-to-refresh also starts at the top; turning it off keeps it from reloading the exam or posing as the shade
+    const overscroll = document.documentElement.style.overscrollBehaviorY;
+    document.documentElement.style.overscrollBehaviorY = "none";
     const onFullscreen = () => {
       const fs = !!document.fullscreenElement;
       setFullscreen(fs);
@@ -56,6 +76,9 @@ export function useLockMode(examId: string, active: boolean, onLock: () => void)
     history.pushState(null, "", location.href);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchend", onTouchEnd, { passive: true });
+    document.addEventListener("touchcancel", onTouchCancel);
     document.addEventListener("fullscreenchange", onFullscreen);
     window.addEventListener("popstate", onPop);
     window.addEventListener("beforeunload", onUnload);
@@ -65,9 +88,14 @@ export function useLockMode(examId: string, active: boolean, onLock: () => void)
 
     return () => {
       clearInterval(retry);
+      clearInterval(cekFokus);
+      document.documentElement.style.overscrollBehaviorY = overscroll;
       window.removeEventListener("online", ulang);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("blur", onBlur);
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchend", onTouchEnd);
+      document.removeEventListener("touchcancel", onTouchCancel);
       document.removeEventListener("fullscreenchange", onFullscreen);
       window.removeEventListener("popstate", onPop);
       window.removeEventListener("beforeunload", onUnload);

@@ -44,6 +44,7 @@ describe("bolehMulai", () => {
 describe("violations", () => {
   test("which kinds lock", () => {
     expect(jenisMengunci("blur")).toBe(false);
+    expect(jenisMengunci("notifikasi")).toBe(false); // logged as a note: calls and system pop-ups look the same
     expect(jenisMengunci("keluar_fullscreen")).toBe(false);
     expect(jenisMengunci("muat_ulang")).toBe(true);
     expect(jenisMengunci("tab_tersembunyi")).toBe(true);

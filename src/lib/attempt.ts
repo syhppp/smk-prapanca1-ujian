@@ -13,6 +13,7 @@ export const JENIS_PELANGGARAN = [
   "password_salah",
   "blur",
   "keluar_fullscreen",
+  "notifikasi",
 ] as const;
 export type JenisPelanggaran = (typeof JENIS_PELANGGARAN)[number];
 
@@ -24,6 +25,7 @@ export const LABEL_PELANGGARAN: Record<JenisPelanggaran, string> = {
   password_salah: "Password keluar salah",
   blur: "Fokus hilang (notifikasi/pop-up)",
   keluar_fullscreen: "Keluar layar penuh",
+  notifikasi: "Membuka panel notifikasi",
 };
 
 type A = { status: AttemptStatus; batasWaktu: Date };
