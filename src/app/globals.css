@@ -244,43 +244,35 @@
   .rules li { display: flex; gap: 10px; align-items: flex-start; } .rules .ic { color: var(--primary); margin-top: 2px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-  /* ===== app shell: sidebar + topbar (admin & guru) ===== */
-  :root { --side: 264px; --hero-a: #00336f; --hero-b: #0a6fd8; }
-  .side { position: fixed; inset: 0 auto 0 0; width: var(--side); z-index: 40; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px 14px; overflow-y: auto; }
-  .side .brand { padding: 4px 8px 20px; }
-  .side .brand b { font-size: 19px; letter-spacing: -.02em; } .side .brand b span { font-weight: 500; color: var(--primary); }
-  .side-label { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); padding: 8px 12px; }
-  .side-label .pill { font-size: 10px; letter-spacing: .06em; padding: 2px 8px; }
-  .menu { display: grid; gap: 2px; margin-top: 4px; }
-  .menu a { text-decoration: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--fg-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: background .15s, color .15s; position: relative; }
-  .menu a:hover { background: var(--bg); color: var(--fg); }
-  .menu a.on { background: var(--primary-50); color: var(--primary-600); }
-  .menu a.on::before { content: ""; position: absolute; left: -14px; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--primary); }
-  .menu .count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--danger); color: #fff; }
+  /* ===== app shell: one floating nav bar with the menu inside (admin & guru) ===== */
+  :root { --hero-a: #00336f; --hero-b: #0a6fd8; }
+  .shell .topbar { z-index: 50; width: min(1180px, calc(100% - 56px)); }
+  .shell .topbar .in { padding: 8px 14px; flex-wrap: nowrap; gap: 14px; }
+  .shell .brand { flex: none; } .shell .brand b { display: block; font-size: 15px; letter-spacing: -.01em; line-height: 1.2; } .shell .brand small { font-size: 11px; }
+  .shell .who { margin-left: 0; }
+  .menu { display: flex; gap: 2px; margin: 0 auto; }
+  .menu a { text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; color: var(--fg-2); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .15s, color .15s; }
+  .menu a:hover { background: rgb(255 255 255 / 60%); color: var(--fg); }
+  .menu a.on { background: #fff; color: var(--primary-600); box-shadow: var(--shadow-sm), inset 0 -2px 0 var(--gold); }
+  .menu .count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--danger); color: #fff; }
   .menu .count.live { background: var(--primary); }
-  .side-tip { margin-top: auto; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, var(--primary-50), #fff); border: 1px solid var(--primary-100); font-size: 13px; color: var(--muted); }
-  .side-tip b { display: block; color: var(--fg); font-size: 14px; margin: 8px 0 4px; } .side-tip .ic { color: var(--primary); }
-  .side-foot { display: flex; gap: 10px; align-items: center; padding: 16px 8px 0; margin-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
-  .side-foot b { display: block; color: var(--fg); font-size: 13px; }
-  .shell main.app, .shell footer.app { margin-left: var(--side); }
-  .shell .topbar { width: auto; margin: 12px 28px 0 calc(var(--side) + 28px); }
-  .shell .topbar .in { padding: 8px 18px; }
-  .crumbs { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); } .crumbs b { color: var(--fg); font-weight: 700; }
-  .today { font-size: 13px; color: var(--muted); }
   main.app { max-width: none; padding: 32px 28px 24px; } main.app > .wrap { max-width: 1180px; margin: 0 auto; }
   footer.app { padding: 0 28px 28px; } footer.app > div { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
   .burger { display: none; }
   .scrim { display: none; }
-  @media (max-width: 960px) {
-    .side { transform: translateX(-100%); transition: transform .25s var(--ease); box-shadow: var(--shadow-lg); }
-    .drawer-open .side { transform: none; }
-    .drawer-open .scrim { display: block; position: fixed; inset: 0; z-index: 35; background: rgb(15 23 42 / 40%); }
-    .shell main.app, .shell footer.app { margin-left: 0; }
-    .shell .topbar { margin: 10px 12px 0; }
-    .shell .topbar .in { padding: 6px 12px; } main.app { padding: 20px 16px; } footer.app { padding: 0 16px 20px; }
+  @media (max-width: 1200px) {
+    .shell .topbar { width: calc(100% - 24px); margin-top: 10px; }
+    .shell .topbar .in { padding: 6px 12px; }
+    .shell .who { margin-left: auto; }
     .burger { display: grid; }
-    .today { display: none; }
+    .menu { display: none; }
+    .drawer-open .menu { display: grid; gap: 2px; position: absolute; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; border-radius: 22px; background: rgb(255 255 255 / 94%); border: 1px solid rgb(255 255 255 / 80%); box-shadow: var(--shadow-lg); }
+    .drawer-open .menu a { min-height: 46px; border-radius: 14px; font-size: 15px; }
+    .drawer-open .menu .count { margin-left: auto; }
+    .drawer-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: rgb(15 23 42 / 30%); }
+    main.app { padding: 20px 16px; } footer.app { padding: 0 16px 20px; }
   }
+  @media (max-width: 560px) { .shell .brand small { display: none; } .shell .topbar .in { gap: 8px; } }
 
   /* ===== dashboard ===== */
   .kpis { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 20px; }
@@ -376,12 +368,9 @@
   :root { --gold: #facc15; --gold-600: #eab308; --gold-50: #fefce8; }
   .btn.gold, .hero .btn.white { background: var(--gold); color: #00449a; box-shadow: 0 6px 16px -8px rgb(234 179 8 / 70%); }
   .btn.gold:hover, .hero .btn.white:hover { background: var(--gold-600); }
-  .menu a.on::before { background: var(--gold); }
-  .menu a.on { background: var(--primary-50); color: var(--primary-600); }
   .logo { background: linear-gradient(135deg, #0071e3, #2b8ef0); box-shadow: 0 6px 14px -6px rgb(0 113 227 / 60%), inset 0 -3px 0 var(--gold); }
   .eyebrow { color: #a16207; }
   .timer { background: var(--gold-50); color: #00449a; }
-  .side-tip { background: linear-gradient(160deg, var(--gold-50), #fff); border-color: #fde68a; } .side-tip .ic { color: #a16207; }
   .kpi .k { background: var(--primary-50); color: var(--primary); }
   .fchip.on { border-color: var(--c); }
 
