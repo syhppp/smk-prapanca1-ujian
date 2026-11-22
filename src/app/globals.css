@@ -674,3 +674,33 @@
   .timer { background: var(--ink); color: #fff; }
   .sum div:nth-child(1) { background: var(--c-mint); } .sum div:nth-child(2) { background: #ff9fa6; } .sum div:nth-child(3) { background: var(--c-lemon); }
   .sum b { color: var(--ink) !important; } .sum span { color: var(--fg-soft); }
+
+  /* ===== palette v2: warm ivory ground, eight distinct pastels, no two neighbouring surfaces share a colour ===== */
+  :root { --c-coral: #ffb4a2; --c-aqua: #9fe6dc; --c-sage: #cfe3a8; }
+  body { background-color: #f1ece1;
+    background-image: radial-gradient(52vmax 38vmax at 0% 0%, rgb(255 255 255 / 70%), transparent 70%),
+                      radial-gradient(46vmax 36vmax at 100% 100%, rgb(214 196 166 / 40%), transparent 70%); }
+  /* default cycle by position, then each layout region gets its own colours so side-by-side panels differ */
+  .panel:nth-of-type(8n+1), .card:nth-of-type(8n+1) { --t: var(--c-peach); }
+  .panel:nth-of-type(8n+2), .card:nth-of-type(8n+2) { --t: var(--c-sky); }
+  .panel:nth-of-type(8n+3), .card:nth-of-type(8n+3) { --t: var(--c-mint); }
+  .panel:nth-of-type(8n+4), .card:nth-of-type(8n+4) { --t: var(--c-lilac); }
+  .panel:nth-of-type(8n+5), .card:nth-of-type(8n+5) { --t: var(--c-pink); }
+  .panel:nth-of-type(8n+6), .card:nth-of-type(8n+6) { --t: var(--c-lemon); }
+  .panel:nth-of-type(8n+7), .card:nth-of-type(8n+7) { --t: var(--c-aqua); }
+  .panel:nth-of-type(8n+8), .card:nth-of-type(8n+8) { --t: var(--c-coral); }
+  .cols > .panel, .split > .panel { --t: var(--c-lemon); }
+  .side-col > .panel:nth-child(1), .side-col > form:nth-child(1) { --t: var(--c-lilac); }
+  .side-col > .panel:nth-child(2), .side-col > form:nth-child(2) { --t: var(--c-aqua); }
+  .side-col > .panel:nth-child(3), .side-col > form:nth-child(3) { --t: var(--c-coral); }
+  .board { --t: #fff; }
+  .tally:nth-child(1) { background: var(--c-lemon); } .tally:nth-child(2) { background: var(--c-aqua); }
+  .tally:nth-child(3) { background: var(--c-pink); } .tally:nth-child(4) { background: var(--c-lilac); }
+  .tally.alert { background: var(--c-coral); }
+  .kpis { --t: var(--c-lemon); }
+  .opt:nth-child(5n+5) { background: linear-gradient(145deg, rgb(217 204 255 / 80%), rgb(217 204 255 / 55%)); }
+  .opt.on { background: #fff; }
+  .sum div:nth-child(3) { background: var(--c-lilac); }
+  .nums .r { background: var(--c-lemon); }
+  .noselect::before { background: radial-gradient(60vmax 44vmax at 0% 6%, rgb(255 180 162 / 40%), transparent 70%), radial-gradient(50vmax 40vmax at 100% 38%, rgb(255 230 120 / 38%), transparent 70%), radial-gradient(56vmax 44vmax at 12% 100%, rgb(159 230 220 / 42%), transparent 70%); }
+  .pass-top { background: linear-gradient(135deg, #8fd0ff, #b9a6ff); } .pass.sas .pass-top { background: linear-gradient(135deg, #ffe678, #ffb09a); }
