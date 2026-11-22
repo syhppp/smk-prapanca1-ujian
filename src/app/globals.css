@@ -515,4 +515,43 @@
   .pass-foot { padding: 0 20px 20px; display: grid; gap: 12px; } .pass-foot .pill { justify-self: start; }
 
   tr.new td { animation: alarm 1.6s ease-out 2; } @keyframes alarm { 40% { background: #ffd6d9; } }
+  /* ===== exam screen in liquid glass: every surface is frosted over soft colour, text stays dark for legibility ===== */
+  .noselect { position: relative; isolation: isolate; }
+  /* the light the glass refracts; static on purpose (a full-screen animated layer under many blurs is heavy on cheap phones) */
+  .noselect::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(60vmax 44vmax at 0% 6%, rgb(64 156 255 / 38%), transparent 70%),
+                radial-gradient(50vmax 40vmax at 100% 38%, rgb(245 207 0 / 30%), transparent 70%),
+                radial-gradient(56vmax 44vmax at 12% 100%, rgb(100 210 255 / 34%), transparent 70%); }
+  :root { --gl: linear-gradient(145deg, rgb(255 255 255 / 74%), rgb(255 255 255 / 46%));
+          --gl-edge: inset 0 1px 0 rgb(255 255 255 / 95%), inset 0 0 0 1px rgb(255 255 255 / 60%), 0 10px 28px -14px rgb(0 50 130 / 32%); }
+  .q-card, .opt, #teks, .sum div, .nums button, .fsz, .sheet > div, .modal .card, .lock .card {
+    -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); }
+  .q-card, .opt, #teks, .nums button { background: var(--gl); box-shadow: var(--gl-edge); border: 0; }
+  .q-card { border-radius: 24px; box-shadow: var(--gl-edge), 0 24px 44px -26px rgb(0 50 130 / 34%); }
+  .opt { border: 1.5px solid transparent; transition: border-color .15s, background .2s, box-shadow .2s, transform .12s var(--ease); }
+  .opt:hover { border-color: rgb(255 255 255 / 90%); background: linear-gradient(145deg, rgb(255 255 255 / 86%), rgb(255 255 255 / 56%)); }
+  .opt.on { border-color: rgb(0 113 227 / 75%); background: linear-gradient(145deg, rgb(0 113 227 / 22%), rgb(0 113 227 / 9%)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 0 0 4px rgb(0 113 227 / 12%), 0 12px 28px -14px rgb(0 90 200 / 55%); }
+  .opt .h { background: rgb(255 255 255 / 70%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 6%); }
+  .opt.on .h { background: var(--primary); box-shadow: 0 4px 12px -4px rgb(0 113 227 / 70%); }
+  #teks { background: var(--gl); } #teks:focus { background: rgb(255 255 255 / 88%); }
+  .fsz { background: rgb(255 255 255 / 52%); box-shadow: var(--gl-edge); } .fsz button:hover { background: rgb(255 255 255 / 90%); }
+  .timer { background: rgb(29 29 31 / 78%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%); }
+  .timer.low { background: rgb(215 0 21 / 88%); }
+  .ex-nav { background: linear-gradient(145deg, rgb(255 255 255 / 70%), rgb(255 255 255 / 42%)); }
+  .ex-nav .btn:not(.light):not(.ragu) { box-shadow: 0 8px 18px -8px rgb(0 113 227 / 60%), inset 0 1px 0 rgb(255 255 255 / 30%); }
+  .ex-nav .btn.green { box-shadow: 0 8px 18px -8px rgb(36 138 61 / 60%), inset 0 1px 0 rgb(255 255 255 / 30%); }
+  .sheet { background: rgb(10 30 70 / 28%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .sheet > div, .modal .card, .lock .card { background: linear-gradient(145deg, rgb(255 255 255 / 88%), rgb(255 255 255 / 70%)); box-shadow: var(--gl-edge), var(--shadow-lg); border: 0; }
+  .sheet > div { -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
+  .modal { background: rgb(10 30 70 / 30%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .nums button { box-shadow: var(--gl-edge); }
+  .nums .d { background: linear-gradient(145deg, rgb(48 209 88 / 92%), rgb(36 138 61 / 92%)); color: #fff; }
+  .nums .r { background: linear-gradient(145deg, rgb(255 214 10 / 95%), rgb(255 190 0 / 95%)); color: #3d2800; }
+  .nums .c { box-shadow: 0 0 0 2px rgb(255 255 255 / 95%), 0 0 0 4px var(--primary); }
+  .sum div { background: rgb(255 255 255 / 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%); }
+  .lock { background: radial-gradient(70vmax 50vmax at 15% 0%, rgb(30 120 235 / 70%), transparent 70%), radial-gradient(60vmax 44vmax at 100% 100%, rgb(245 207 0 / 35%), transparent 70%), radial-gradient(100% 70% at 50% 0%, #0a3a7a 0%, #0b1220 75%); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .q-card, .opt, #teks, .nums button, .fsz, .sheet > div, .modal .card, .lock .card { background: rgb(255 255 255 / 94%); }
+    .opt.on { background: var(--primary-50); }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
