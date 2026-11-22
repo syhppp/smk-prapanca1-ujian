@@ -704,3 +704,22 @@
   .nums .r { background: var(--c-lemon); }
   .noselect::before { background: radial-gradient(60vmax 44vmax at 0% 6%, rgb(255 180 162 / 40%), transparent 70%), radial-gradient(50vmax 40vmax at 100% 38%, rgb(255 230 120 / 38%), transparent 70%), radial-gradient(56vmax 44vmax at 12% 100%, rgb(159 230 220 / 42%), transparent 70%); }
   .pass-top { background: linear-gradient(135deg, #8fd0ff, #b9a6ff); } .pass.sas .pass-top { background: linear-gradient(135deg, #ffe678, #ffb09a); }
+
+  /* ===== login in the same palette: ivory ground, pastel glass card, inked borders ===== */
+  .auth { color: var(--ink); background-color: #f1ece1;
+    background-image: radial-gradient(52vmax 38vmax at 0% 0%, rgb(255 255 255 / 75%), transparent 70%), radial-gradient(46vmax 36vmax at 100% 100%, rgb(214 196 166 / 45%), transparent 70%); }
+  .auth-brand { color: var(--ink); } .auth-brand small { color: var(--fg-soft); }
+  .auth-copy h1 { color: var(--ink); } .auth-copy p { color: var(--fg-soft); }
+  .auth-foot { color: var(--fg-soft); }
+  .auth-glow i:nth-child(1) { background: radial-gradient(circle, rgb(255 182 214 / 85%), transparent 68%); }
+  .auth-glow i:nth-child(2) { background: radial-gradient(circle, rgb(255 230 120 / 80%), transparent 68%); }
+  .auth-glow i:nth-child(3) { background: radial-gradient(circle, rgb(168 220 255 / 80%), transparent 68%); }
+  .auth-card { color: var(--ink); background: linear-gradient(150deg, rgb(217 204 255 / 90%), rgb(217 204 255 / 72%)); box-shadow: 8px 8px 0 var(--ink); }
+  .auth-card .sub, .auth-card label.l { color: var(--fg-soft); }
+  .auth-card input.i { color: var(--ink); background: rgb(255 255 255 / 88%); border: 2px solid var(--ink); }
+  .auth-card input.i:hover { border-color: var(--ink); }
+  .auth-card input.i:focus { background: #fff; border-color: #6a4dff; box-shadow: 3px 3px 0 #6a4dff; }
+  .auth-card input.i:-webkit-autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
+  .auth-card .pw button { color: var(--fg-soft); } .auth-card .pw button:hover { color: var(--ink); background: var(--fill); }
+  .auth-card .err { color: #b0000f; }
+  .auth-card .btn { box-shadow: 4px 4px 0 var(--ink); }
