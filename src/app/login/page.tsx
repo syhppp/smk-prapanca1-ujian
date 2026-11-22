@@ -21,6 +21,9 @@ export default function LoginPage() {
           <p>STS dan SAS dikerjakan dari HP. Setiap jawaban langsung tersimpan.</p>
         </div>
 
+        <div className="auth-stage">
+        {/* drifting light behind the glass: plain navy gives the frost nothing to show */}
+        <div className="auth-glow" aria-hidden="true"><i /><i /><i /></div>
         <form action={action} className="auth-card">
           <h2>Masuk ke ruang ujian</h2>
           <p className="sub">Pakai username dan password dari sekolah.</p>
@@ -37,6 +40,7 @@ export default function LoginPage() {
             <button className="btn block" disabled={pending}>{pending ? "Memeriksa…" : "Masuk"}</button>
           </div>
         </form>
+        </div>
       </main>
 
       <footer className="auth-foot">Lupa password? Minta ke admin sekolah atau wali kelas.</footer>
