@@ -7,16 +7,6 @@ import { blocksFromTxt } from "@/lib/import/blocks";
 import { parseQuestions, type ParsedQuestion } from "@/lib/import/parse";
 import { simpanSoalChunk } from "./actions";
 
-const FORMAT = `1. Ibu kota Indonesia adalah ...
-A. Bandung
-B. Jakarta
-C. Surabaya
-D. Medan
-E. Makassar
-Jawaban : B
-
-2. Jelaskan proses fotosintesis!`;
-
 const MAX_W = 800;
 const CHUNK_BYTES = 800_000;
 
@@ -117,24 +107,8 @@ export default function ImportClient({ examId, locked }: { examId: string; locke
 
   return (
     <section className="panel">
-      <div className="panel-h">
-        <div className="row"><span className="tile" style={{ width: 40, height: 40 }}><Icon name="upload" /></span><div><h2>Impor soal</h2><p>File Word (.docx) atau teks (.txt)</p></div></div>
-        <div className="row">
-          <a className="btn light sm" href="/template-soal.docx" download><Icon name="download" size="sm" /> Template .docx</a>
-          <a className="btn light sm" href="/template-soal.txt" download><Icon name="download" size="sm" /> Template .txt</a>
-        </div>
-      </div>
+      <div className="panel-h"><div><h2>Impor soal</h2><p>Pilih file Word (.docx) atau teks (.txt), periksa pratinjau, lalu simpan.</p></div></div>
       <div className="panel-b">
-        <details style={{ marginBottom: 14 }}>
-          <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--primary)" }}>Lihat format penulisan soal</summary>
-          <pre>{FORMAT}</pre>
-          <ul className="rules">
-            <li><Icon name="check" size="sm" />Soal diawali nomor (<code>1.</code> atau <code>1)</code>), pilihan diawali huruf A–E, lalu baris <code>Jawaban : B</code>.</li>
-            <li><Icon name="check" size="sm" />Soal tanpa pilihan dan tanpa baris Jawaban dianggap <b>esai</b>.</li>
-            <li><Icon name="check" size="sm" />Gambar dan tabel di Word ikut terbawa. Rumus Equation Word tidak didukung.</li>
-            <li><Icon name="info" size="sm" />Jika memakai penomoran otomatis Word dan pratinjau terlihat salah, ketik nomor dan huruf secara manual.</li>
-          </ul>
-        </details>
         <label className="file">
           <Icon name="file" size="lg" />
           <b>{busy ? "Memproses…" : "Pilih file soal"}</b>

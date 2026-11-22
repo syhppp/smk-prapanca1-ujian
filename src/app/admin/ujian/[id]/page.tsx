@@ -26,8 +26,13 @@ export default async function AdminUjianDetail({ params }: { params: Promise<{ i
           </div>
         }
       />
-      <PengaturanForm id={exam.id} passwordMasuk={exam.passwordMasuk} passwordKeluar={exam.passwordKeluar} ambangPelanggaran={exam.ambangPelanggaran} />
-      <PantauClient examId={exam.id} />
+      <div className="split">
+        <div><PantauClient examId={exam.id} /></div>
+        {/* settings ride alongside the live table on wide screens and come first on phones */}
+        <aside className="side-col first">
+          <PengaturanForm id={exam.id} passwordMasuk={exam.passwordMasuk} passwordKeluar={exam.passwordKeluar} ambangPelanggaran={exam.ambangPelanggaran} />
+        </aside>
+      </div>
     </>
   );
 }

@@ -36,14 +36,8 @@ export default async function PenggunaPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead eyebrow="Pusat asesmen" title="Pengguna" sub="Tambah akun siswa dan guru sekaligus dari file CSV, atau satu per satu." />
-      <div className="kpis">
-        <div className="kpi"><span className="t">Siswa</span><span className="k"><Icon name="users" /></span><span className="n">{cnt("SISWA")}</span><span className="d">{kelasList.length} kelas</span></div>
-        <div className="kpi"><span className="t">Guru</span><span className="k"><Icon name="book" /></span><span className="n">{cnt("GURU")}</span><span className="d">Pembuat soal</span></div>
-        <div className="kpi"><span className="t">Admin</span><span className="k"><Icon name="shield" /></span><span className="n">{cnt("ADMIN")}</span><span className="d">Pengelola &amp; pengawas</span></div>
-      </div>
-      <div className="grid2"><UploadForm /><TambahForm /></div>
-
+      <PageHead title="Pengguna" sub={`${cnt("SISWA")} siswa di ${kelasList.length} kelas, ${cnt("GURU")} guru, dan ${cnt("ADMIN")} admin.`} />
+      <div className="split">
       <section className="panel">
         <div className="panel-h">
           <nav className="seg" aria-label="Saring peran">
@@ -61,38 +55,33 @@ export default async function PenggunaPage({ searchParams }: { searchParams: Pro
             <button className="btn light sm">Terapkan</button>
           </form>
         </div>
-        <div style={{ overflowX: "auto" }}>
-          <table>
-            <thead><tr><th>Nama</th><th>Peran</th><th>Kelas</th><th style={{ textAlign: "right" }}>{users.length} pengguna</th></tr></thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id}>
-                  <td colSpan={4} style={{ padding: 0 }}>
-                    <details>
-                      <summary className="urow">
-                        <span className="person"><span className="avatar">{initials(u.nama)}</span><span><b>{u.nama}</b><span>{u.username}</span></span></span>
-                        <span><span className={`pill plain ${ROLE_PILL[u.role]}`}>{ROLE_LABEL[u.role]}</span></span>
-                        <span>{u.kelas ?? "–"}</span>
-                        <span className="btn ghost sm"><Icon name="edit" size="sm" /> Ubah</span>
-                      </summary>
-                      <EditForm u={{ id: u.id, nama: u.nama, username: u.username, role: u.role, kelas: u.kelas }} />
-                      {u.id !== me.id && u._count.exams === 0 && (
-                        <form action={hapusUser} className="panel-b" style={{ background: "var(--bg)", paddingTop: 0 }}>
-                          <input type="hidden" name="id" value={u.id} />
-                          <ConfirmButton className="btn ghost sm" title="Hapus pengguna?" message={`${u.nama} tidak bisa login lagi.`} okLabel="Hapus">
-                            <Icon name="trash" size="sm" /> Hapus pengguna
-                          </ConfirmButton>
-                        </form>
-                      )}
-                    </details>
-                  </td>
-                </tr>
-              ))}
-              {!users.length && <tr><td colSpan={4}><div className="empty"><div className="tile"><Icon name="users" /></div>Tidak ada pengguna yang cocok.</div></td></tr>}
-            </tbody>
-          </table>
+        <div className="ulist">
+          <div className="uhead"><span>Nama</span><span>Peran</span><span>Kelas</span><span>{users.length} pengguna</span></div>
+          {users.map((u) => (
+            <details key={u.id}>
+              <summary className="urow">
+                <span className="person"><span className="avatar">{initials(u.nama)}</span><span><b>{u.nama}</b><span>{u.username}</span></span></span>
+                <span><span className={`pill plain ${ROLE_PILL[u.role]}`}>{ROLE_LABEL[u.role]}</span></span>
+                <span>{u.kelas ?? "–"}</span>
+                <span className="btn ghost sm"><Icon name="edit" size="sm" /> Ubah</span>
+              </summary>
+              <EditForm u={{ id: u.id, nama: u.nama, username: u.username, role: u.role, kelas: u.kelas }} />
+              {u.id !== me.id && u._count.exams === 0 && (
+                <form action={hapusUser} className="panel-b" style={{ paddingTop: 0 }}>
+                  <input type="hidden" name="id" value={u.id} />
+                  <ConfirmButton className="btn ghost sm danger" title="Hapus pengguna?" message={`${u.nama} tidak bisa login lagi.`} okLabel="Hapus">
+                    <Icon name="trash" size="sm" /> Hapus pengguna
+                  </ConfirmButton>
+                </form>
+              )}
+            </details>
+          ))}
+          {!users.length && <div className="empty"><div className="tile"><Icon name="users" /></div>Tidak ada pengguna yang cocok.</div>}
         </div>
       </section>
+      {/* adding accounts is occasional; it rides alongside the list instead of pushing it down */}
+      <aside className="side-col flow"><UploadForm /><TambahForm /></aside>
+      </div>
     </>
   );
 }

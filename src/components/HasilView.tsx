@@ -33,7 +33,7 @@ export default async function HasilView({ guruId, ujian, q, title }: { guruId?: 
 
   return (
     <>
-      <PageHead eyebrow="Pusat asesmen" title={title} sub="Tinjau nilai pilihan ganda, koreksi esai, lalu unduh rekap ke Excel." />
+      <PageHead title={title} sub="Tinjau nilai pilihan ganda, koreksi esai, lalu unduh rekap ke Excel." />
       <div className="kpis">
         <div className="kpi"><span className="t">Jawaban dikumpulkan</span><span className="k"><Icon name="check" /></span><span className="n">{fin.length}</span><span className="d">dari {rows.length} peserta yang mulai</span></div>
         <div className="kpi"><span className="t">Rata-rata nilai</span><span className="k"><Icon name="pulse" /></span><span className="n">{avg ?? "–"}</span><span className="d">Skala 0–100</span></div>

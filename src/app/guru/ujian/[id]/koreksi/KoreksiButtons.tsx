@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Icon from "@/components/Icon";
 import { setKoreksi } from "./actions";
 
+/** Benar/Salah as one segmented control; saves on tap and rolls back if the save fails. */
 export default function KoreksiButtons({ answerId, awal }: { answerId: string; awal: boolean | null }) {
   const [nilai, setNilai] = useState(awal);
   const [pending, start] = useTransition();
@@ -19,9 +20,9 @@ export default function KoreksiButtons({ answerId, awal }: { answerId: string; a
     });
   };
   return (
-    <div className="row" aria-busy={pending}>
-      <button onClick={() => pilih(true)} className={`btn sm ${nilai === true ? "green" : "light"}`} aria-pressed={nilai === true}><Icon name="check" size="sm" /> Benar</button>
-      <button onClick={() => pilih(false)} className={`btn sm ${nilai === false ? "red" : "light"}`} aria-pressed={nilai === false}><Icon name="x" size="sm" /> Salah</button>
+    <div className="judge" role="group" aria-label="Koreksi jawaban" aria-busy={pending}>
+      <button className="yes" onClick={() => pilih(true)} aria-pressed={nilai === true}><Icon name="check" size="sm" /> Benar</button>
+      <button className="no" onClick={() => pilih(false)} aria-pressed={nilai === false}><Icon name="x" size="sm" /> Salah</button>
     </div>
   );
 }

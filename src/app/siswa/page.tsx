@@ -5,9 +5,10 @@ import { statusEfektif } from "@/lib/attempt";
 import Icon from "@/components/Icon";
 import PageHead from "@/components/PageHead";
 
-const BADGE = { BERJALAN: ["Sedang dikerjakan", "p-amber"], SELESAI: ["Selesai", "p-green"], DIPUTUS: ["Diputus", "p-red"] } as const;
+const BADGE = { BERJALAN: ["Sedang dikerjakan", "p-amber"], SELESAI: ["Sudah dikumpulkan", "p-green"], DIPUTUS: ["Akses diputus", "p-red"] } as const;
 const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
+/** One Wallet-style pass per open exam: subject on a coloured band (STS blue, SAS school gold), facts, then the action. */
 export default async function SiswaHome() {
   const user = await requireRole("SISWA");
   const now = new Date();
@@ -34,17 +35,21 @@ export default async function SiswaHome() {
           const a = e.attempts[0];
           const st = a ? statusEfektif(a, now) : null;
           const badge = st ? BADGE[st] : null;
+          const bisa = !st || st === "BERJALAN";
           return (
-            <article key={e.id} className="card exam-card">
-              <span className={`tile ${e.jenis === "SAS" ? "orange" : ""}`}><Icon name="book" /></span>
-              <div>
-                <div className="row"><h2 style={{ margin: 0 }}>{e.mapel}</h2>{badge && <span className={`pill ${badge[1]}`}>{badge[0]}</span>}</div>
-                <p className="mut" style={{ margin: "2px 0 0" }}>{e.jenis} · {e.judul}</p>
-                <div className="meta-row"><span><Icon name="clock" size="sm" /> {e.durasiMenit} menit</span><span><Icon name="file" size="sm" /> {e._count.questions} soal</span></div>
+            <article key={e.id} className={`pass ${e.jenis === "SAS" ? "sas" : ""}`}>
+              <div className="pass-top">
+                <div><h2>{e.mapel}</h2><p>{e.judul}</p></div>
+                <span className="pass-kind">{e.jenis}</span>
               </div>
-              {(!st || st === "BERJALAN") && (
-                <div className="actions" style={{ border: 0, paddingTop: 4 }}>
-                  <Link href={`/siswa/ujian/${e.id}`} className="btn block">{st ? "Lanjutkan ujian" : "Mulai ujian"} <Icon name="arrow" size="sm" /></Link>
+              <dl className="pass-meta">
+                <div><dt>Durasi</dt><dd>{e.durasiMenit} menit</dd></div>
+                <div><dt>Jumlah soal</dt><dd>{e._count.questions}</dd></div>
+              </dl>
+              {(badge || bisa) && (
+                <div className="pass-foot">
+                  {badge && <span className={`pill ${badge[1]}`}>{badge[0]}</span>}
+                  {bisa && <Link href={`/siswa/ujian/${e.id}`} className="btn block">{st ? "Lanjutkan ujian" : "Mulai ujian"}</Link>}
                 </div>
               )}
             </article>

@@ -6,6 +6,9 @@ import PageHead from "@/components/PageHead";
 import KoreksiButtons from "./KoreksiButtons";
 import { tandaiKosongSalah } from "./actions";
 
+const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+/** Mail-style marking: essay questions on the left with how many answers still need a mark, answers on the right. */
 export default async function KoreksiPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ soal?: string }> }) {
   const { id } = await params;
   const { exam } = await requireExamOwner(id);
@@ -15,53 +18,65 @@ export default async function KoreksiPage({ params, searchParams }: { params: Pr
   const soalId = (await searchParams).soal ?? esai[0]?.id;
   const soal = esai.find((q) => q.id === soalId);
 
-  const answers = soal
-    ? await prisma.answer.findMany({
-        where: { questionId: soal.id, attempt: { status: { not: "DIPUTUS" } } },
-        include: { attempt: { include: { user: { select: { nama: true, kelas: true } } } } },
-        orderBy: { attempt: { user: { nama: "asc" } } },
-      })
-    : [];
-  const belum = await prisma.answer.count({
-    where: { questionId: { in: esai.map((q) => q.id) }, koreksi: null, attempt: { status: { not: "DIPUTUS" } } },
-  });
+  const [answers, belumPer] = await Promise.all([
+    soal
+      ? prisma.answer.findMany({
+          where: { questionId: soal.id, attempt: { status: { not: "DIPUTUS" } } },
+          include: { attempt: { include: { user: { select: { nama: true, kelas: true } } } } },
+          orderBy: { attempt: { user: { nama: "asc" } } },
+        })
+      : [],
+    prisma.answer.groupBy({
+      by: ["questionId"],
+      where: { questionId: { in: esai.map((q) => q.id) }, koreksi: null, attempt: { status: { not: "DIPUTUS" } } },
+      _count: true,
+    }),
+  ]);
+  const belumOf = new Map(belumPer.map((b) => [b.questionId, b._count]));
+  const belum = belumPer.reduce((s, b) => s + b._count, 0);
   const isi = answers.filter((a) => (a.teks ?? "").trim());
 
   return (
-    <div style={{ maxWidth: 900 }}>
-      <PageHead eyebrow="Koreksi esai" title={exam.judul} sub={`${exam.mapel} · ${exam.jenis} · tandai setiap jawaban Benar atau Salah.`}
-        right={<div className="row"><span className={`pill ${belum ? "p-amber" : "p-green"}`}>{belum} belum dikoreksi</span><Link className="btn light sm" href="/guru/hasil"><Icon name="left" size="sm" /> Hasil</Link></div>} />
+    <>
+      <PageHead eyebrow={`Koreksi esai · ${exam.mapel} ${exam.jenis}`} title={exam.judul} sub="Tandai setiap jawaban Benar atau Salah. Tersimpan otomatis."
+        right={<div className="row"><span className={`pill ${belum ? "p-amber" : "p-green"}`}>{belum ? `${belum} belum dikoreksi` : "Semua sudah dikoreksi"}</span><Link className="btn light sm" href="/guru/hasil"><Icon name="left" size="sm" /> Hasil</Link></div>} />
       {esai.length === 0 ? (
         <div className="panel"><div className="empty"><div className="tile"><Icon name="check" /></div>Ujian ini tidak punya soal esai.</div></div>
       ) : (
-        <>
-          <div className="row" style={{ marginBottom: 16 }}>
-            <nav className="seg" aria-label="Pilih soal esai">
-              {esai.map((q) => (
-                <Link key={q.id} href={`?soal=${q.id}`} className={q.id === soal?.id ? "on" : ""} aria-current={q.id === soal?.id ? "page" : undefined}>Soal {nomor.get(q.id)}</Link>
-              ))}
+        <div className="split lead">
+          <aside className="side-col">
+            <nav className="panel qnav" aria-label="Pilih soal esai">
+              {esai.map((q) => {
+                const n = belumOf.get(q.id) ?? 0;
+                return (
+                  <Link key={q.id} href={`?soal=${q.id}`} className={q.id === soal?.id ? "on" : ""} aria-current={q.id === soal?.id ? "page" : undefined}>
+                    Soal {nomor.get(q.id)}<span className={`pill plain ${n ? "p-amber" : "p-green"}`}>{n ? `${n} belum` : "Selesai"}</span>
+                  </Link>
+                );
+              })}
             </nav>
-            <span className="spacer" />
             <form action={tandaiKosongSalah.bind(null, id)}>
-              <button className="btn light sm"><Icon name="x" size="sm" /> Tandai jawaban kosong salah</button>
+              <button className="btn light sm block"><Icon name="x" size="sm" /> Tandai jawaban kosong salah</button>
             </form>
+          </aside>
+          <div>
+            {soal && (
+              <div className="card q">
+                <div className="q-head"><span className="q-num">{nomor.get(soal.id)}</span><span className="pill plain p-orange">Esai</span></div>
+                <div className="soal" dangerouslySetInnerHTML={{ __html: soal.html }} />
+              </div>
+            )}
+            {isi.length === 0 && <div className="panel"><div className="empty"><div className="tile"><Icon name="file" /></div>Belum ada jawaban untuk soal ini.</div></div>}
+            {isi.map((a) => (
+              <div key={a.id} className="card">
+                <div className="person"><span className="avatar">{initials(a.attempt.user.nama)}</span><div><b>{a.attempt.user.nama}</b><span>{a.attempt.user.kelas}</span></div></div>
+                <p className="answer">{a.teks}</p>
+                <KoreksiButtons answerId={a.id} awal={a.koreksi} />
+              </div>
+            ))}
           </div>
-          {soal && (
-            <div className="card flat q">
-              <div className="q-head"><span className="q-num">{nomor.get(soal.id)}</span><span className="pill plain p-orange">Esai</span></div>
-              <div className="soal" dangerouslySetInnerHTML={{ __html: soal.html }} />
-            </div>
-          )}
-          {isi.length === 0 && <div className="panel"><div className="empty"><div className="tile"><Icon name="file" /></div>Belum ada jawaban untuk soal ini.</div></div>}
-          {isi.map((a) => (
-            <div key={a.id} className="card">
-              <div className="person"><span className="avatar">{a.attempt.user.nama.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span><div><b>{a.attempt.user.nama}</b><span>{a.attempt.user.kelas}</span></div></div>
-              <p style={{ whiteSpace: "pre-wrap", background: "var(--bg)", padding: "12px 14px", borderRadius: 12, margin: "12px 0", lineHeight: 1.6 }}>{a.teks}</p>
-              <KoreksiButtons answerId={a.id} awal={a.koreksi} />
-            </div>
-          ))}
-        </>
+        </div>
       )}
-    </div>
+    </>
   );
 }

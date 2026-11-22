@@ -9,7 +9,7 @@ export default async function AdminUjianPage() {
   await requireRole("ADMIN");
   return (
     <>
-      <PageHead eyebrow="Pusat asesmen" title="Daftar ujian" sub="Kelola penilaian tengah dan akhir semester dari awal hingga selesai." />
+      <PageHead title="Daftar ujian" sub="Semua ujian STS dan SAS, dikelompokkan menurut jadwal." />
       <ExamGrid exams={await examCards()} admin />
     </>
   );
