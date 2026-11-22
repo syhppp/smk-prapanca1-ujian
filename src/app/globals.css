@@ -610,17 +610,14 @@
   .nums button, .sum div { border: var(--bru); }
   .q-num { border: var(--bru); }
   .more-pop { border-radius: 14px; }
-  /* login: light glass card with ink text, gold hard shadow, gold button */
+  /* login: navy-tinted glass to match the page, white text, gold hard shadow, gold button */
   .auth-copy h1 { font-weight: 800; }
-  .auth-card { color: var(--ink); background: linear-gradient(150deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 80%)); border: 2px solid #000; box-shadow: 8px 8px 0 var(--gold); }
+  .auth-card { color: #fff; background: linear-gradient(150deg, rgb(40 100 190 / 42%), rgb(8 32 80 / 62%)); border: 2px solid #000; box-shadow: 8px 8px 0 var(--gold); }
   .auth-card::before { display: none; }
-  .auth-card .sub, .auth-card label.l { color: var(--fg-2); }
-  .auth-card input.i { color: var(--ink); background: rgb(255 255 255 / 90%); border: 2px solid #000; }
-  .auth-card input.i:hover { border-color: #000; }
-  .auth-card input.i:focus { background: #fff; border-color: var(--primary); box-shadow: 3px 3px 0 var(--primary); }
-  .auth-card input.i:-webkit-autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
-  .auth-card .pw button { color: var(--muted); } .auth-card .pw button:hover { color: var(--ink); background: var(--fill); }
-  .auth-card .err { color: var(--danger); }
+  .auth-card .sub { color: #c9d7f0; } .auth-card label.l { color: #e4ecfb; }
+  .auth-card input.i { color: #fff; background: rgb(255 255 255 / 10%); border: 2px solid rgb(255 255 255 / 55%); }
+  .auth-card input.i:hover { border-color: rgb(255 255 255 / 80%); }
+  .auth-card input.i:focus { background: rgb(255 255 255 / 16%); border-color: var(--gold); box-shadow: 3px 3px 0 var(--gold); }
   .auth-card .btn { background: var(--gold); color: #000; border: 2px solid #000; box-shadow: 4px 4px 0 #000; }
   .auth-card .btn:hover { background: #ffdc2e; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
   .auth-card .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
