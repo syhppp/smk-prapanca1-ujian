@@ -34,9 +34,9 @@ export default function ExamForm({ exam, kelasList }: { exam?: ExamValues; kelas
         <input type="hidden" name="mulaiISO" value={toISO(mulai)} />
         <input type="hidden" name="selesaiISO" value={toISO(selesai)} />
         <div className="fields">
-          <div><label className="l" htmlFor="fj">Judul</label><input className="i" id="fj" name="judul" defaultValue={exam?.judul} placeholder="PTS Ganjil 2026" required /></div>
+          <div><label className="l" htmlFor="fj">Judul</label><input className="i" id="fj" name="judul" defaultValue={exam?.judul} placeholder="STS Ganjil 2026" required /></div>
           <div><label className="l" htmlFor="fm">Mapel</label><input className="i" id="fm" name="mapel" defaultValue={exam?.mapel} placeholder="Matematika" required /></div>
-          <div><label className="l" htmlFor="fjn">Jenis</label><select className="i" id="fjn" name="jenis" defaultValue={exam?.jenis ?? "PTS"}><option>PTS</option><option>PAS</option></select></div>
+          <div><label className="l" htmlFor="fjn">Jenis</label><select className="i" id="fjn" name="jenis" defaultValue={exam?.jenis ?? "STS"}><option>STS</option><option>SAS</option></select></div>
           <div><label className="l" htmlFor="fd">Durasi (menit)</label><input className="i" id="fd" type="number" min={1} name="durasiMenit" defaultValue={exam?.durasiMenit ?? 90} required /></div>
           <div><label className="l" htmlFor="fs">Jadwal mulai</label><input className="i" id="fs" type="datetime-local" value={mulai} onChange={(e) => setMulai(e.target.value)} required /></div>
           <div><label className="l" htmlFor="fe">Jadwal selesai</label><input className="i" id="fe" type="datetime-local" value={selesai} onChange={(e) => setSelesai(e.target.value)} required /></div>

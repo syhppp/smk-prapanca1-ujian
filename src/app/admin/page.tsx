@@ -76,7 +76,7 @@ export default async function Ringkasan() {
               const done = e.attempts.filter((a) => statusEfektif(a, now) === "SELESAI").length;
               return (
                 <Link key={e.id} href={`/admin/ujian/${e.id}`} className="list-row">
-                  <span className={`tile ${e.jenis === "PAS" ? "orange" : ""}`}><Icon name="book" /></span>
+                  <span className={`tile ${e.jenis === "SAS" ? "orange" : ""}`}><Icon name="book" /></span>
                   <div className="grow"><b>{e.mapel} · {e.judul}</b><small>{e.jenis} · {e.kelas.join(", ")} · {e._count.questions} soal · {done} mengumpulkan</small></div>
                   <span className={`pill ${s.c}`}>{s.l}</span>
                 </Link>

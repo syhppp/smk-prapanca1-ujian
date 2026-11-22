@@ -45,7 +45,7 @@ export default function AppShell({ nama, role, menu, children }: { nama: string;
         </div>
         <div className="side-foot">
           <span className="tile" style={{ width: 36, height: 36, borderRadius: 10 }}><Icon name="cap" size="sm" /></span>
-          <div><b>SMK Prapanca 1 Surabaya</b>PTS &amp; PAS online</div>
+          <div><b>SMK Prapanca 1 Surabaya</b>STS &amp; SAS online</div>
         </div>
       </aside>
       <div className="scrim" onClick={() => setOpen(false)} />
@@ -62,7 +62,7 @@ export default function AppShell({ nama, role, menu, children }: { nama: string;
         </div>
       </header>
       <main className="app"><div className="wrap">{children}</div></main>
-      <footer className="app"><div><span>SMK Prapanca 1 Surabaya · ruang ujian yang tertib</span><span>PTS &amp; PAS</span></div></footer>
+      <footer className="app"><div><span>SMK Prapanca 1 Surabaya · ruang ujian yang tertib</span><span>STS &amp; SAS</span></div></footer>
     </div>
   );
 }

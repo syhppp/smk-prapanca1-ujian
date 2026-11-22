@@ -17,14 +17,14 @@ export default function LoginPage() {
         </div>
         <div style={{ position: "relative", zIndex: 1, marginTop: 40 }}>
           <h2>Ujian tertata. Siswa tetap fokus.</h2>
-          <p>PTS dan PAS di HP siswa — jawaban tersimpan otomatis, layar terkunci saat siswa meninggalkan ujian, dan nilai siap di Excel.</p>
+          <p>STS dan SAS di HP siswa — jawaban tersimpan otomatis, layar terkunci saat siswa meninggalkan ujian, dan nilai siap di Excel.</p>
           <ul className="feat">
             <li><span className="tile"><Icon name="lock" /></span><div><b>Mode terkunci</b><span>Pindah aplikasi atau tab langsung mengunci layar dan tercatat.</span></div></li>
             <li><span className="tile"><Icon name="radio" /></span><div><b>Pantau langsung</b><span>Lihat siapa yang mengerjakan, selesai, atau melanggar — detik itu juga.</span></div></li>
             <li><span className="tile"><Icon name="file" /></span><div><b>Impor dari Word</b><span>Soal, gambar, dan tabel terbawa otomatis.</span></div></li>
           </ul>
         </div>
-        <p style={{ position: "relative", zIndex: 1, fontSize: 13, marginTop: 24, color: "#fde68a" }}>PTS &amp; PAS online</p>
+        <p style={{ position: "relative", zIndex: 1, fontSize: 13, marginTop: 24, color: "#fde68a" }}>STS &amp; SAS online</p>
       </section>
       <section className="auth-form">
         <div className="box">

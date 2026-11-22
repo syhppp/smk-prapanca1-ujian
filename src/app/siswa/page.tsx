@@ -36,7 +36,7 @@ export default async function SiswaHome() {
           const badge = st ? BADGE[st] : null;
           return (
             <article key={e.id} className="card exam-card">
-              <span className={`tile ${e.jenis === "PAS" ? "orange" : ""}`}><Icon name="book" /></span>
+              <span className={`tile ${e.jenis === "SAS" ? "orange" : ""}`}><Icon name="book" /></span>
               <div>
                 <div className="row"><h2 style={{ margin: 0 }}>{e.mapel}</h2>{badge && <span className={`pill ${badge[1]}`}>{badge[0]}</span>}</div>
                 <p className="mut" style={{ margin: "2px 0 0" }}>{e.jenis} · {e.judul}</p>

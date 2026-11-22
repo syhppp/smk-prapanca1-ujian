@@ -14,8 +14,8 @@ enum Role {
 }
 
 enum ExamType {
-  PTS
-  PAS
+  STS @map("PTS")
+  SAS @map("PAS")
 }
 
 enum QType {

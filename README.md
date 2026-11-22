@@ -1,6 +1,6 @@
-# Ujian Sekolah — PTS & PAS Online
+# Ujian Sekolah — STS & SAS Online
 
-Aplikasi web untuk ujian PTS dan PAS di HP siswa. Ada tiga peran:
+Aplikasi web untuk ujian STS dan SAS di HP siswa. Ada tiga peran:
 
 - **Siswa** — masuk ujian dengan Password Masuk, mengerjakan soal PG dan esai, lalu mengumpulkan. Jawaban tersimpan otomatis dan tetap aman walaupun sinyal putus.
 - **Guru** — membuat ujian, mengimpor soal dari Word (.docx) atau .txt, membetulkan kunci jawaban, mengoreksi esai (Benar/Salah), dan mengunduh nilai ke Excel.

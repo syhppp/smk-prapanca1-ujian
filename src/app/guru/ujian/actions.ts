@@ -25,7 +25,7 @@ export async function simpanUjian(_p: FormResult, form: FormData): Promise<FormR
   };
   const err =
     !data.judul || !data.mapel ? "Judul dan mapel wajib diisi"
-    : !["PTS", "PAS"].includes(data.jenis) ? "Jenis harus PTS atau PAS"
+    : !["STS", "SAS"].includes(data.jenis) ? "Jenis harus STS atau SAS"
     : data.kelas.length === 0 ? "Pilih minimal satu kelas"
     : !Number.isInteger(data.durasiMenit) || data.durasiMenit < 1 ? "Durasi minimal 1 menit"
     : isNaN(+data.mulai) || isNaN(+data.selesai) ? "Jadwal belum diisi"

@@ -56,7 +56,7 @@ Jawaban : B
   });
 
   test("text before the first number is ignored", () => {
-    const q = parse(`SOAL PTS MATEMATIKA\nKelas X\n1. Soal\nA. x\nB. y\nJawaban : A`);
+    const q = parse(`SOAL STS MATEMATIKA\nKelas X\n1. Soal\nA. x\nB. y\nJawaban : A`);
     expect(q).toHaveLength(1);
     expect(q[0].html).not.toContain("MATEMATIKA");
   });

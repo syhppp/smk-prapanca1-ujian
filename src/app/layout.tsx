@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Ujian Online · SMK Prapanca 1 Surabaya",
   icons: { icon: "/logo-smk.jpg" },
-  description: "Ujian PTS dan PAS online",
+  description: "Ujian STS dan SAS online",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0071e3" };

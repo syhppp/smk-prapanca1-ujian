@@ -17,7 +17,7 @@ function status(e: ExamCard) {
   return { k: "buka", l: "Dibuka", c: "p-green" };
 }
 
-/** Exam cards with PTS/PAS tabs and search. Admin gets Pantau + Buka/Tutup; guru gets Pengaturan + Kelola soal. */
+/** Exam cards with STS/SAS tabs and search. Admin gets Pantau + Buka/Tutup; guru gets Pengaturan + Kelola soal. */
 export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: boolean }) {
   const router = useRouter();
   const [tab, setTab] = useState("");
@@ -54,7 +54,7 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
     <section className="panel">
       <div className="panel-h">
         <div className="seg" role="tablist">
-          {[["", "Semua ujian"], ["PTS", "PTS"], ["PAS", "PAS"]].map(([v, l]) => (
+          {[["", "Semua ujian"], ["STS", "STS"], ["SAS", "SAS"]].map(([v, l]) => (
             <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? "on" : ""} onClick={() => setTab(v)}>
               {l} <span className="c">{exams.filter((e) => !v || e.jenis === v).length}</span>
             </button>
@@ -70,7 +70,7 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
           const pct = e.peserta ? Math.round((e.kumpul / e.peserta) * 100) : 0;
           return (
             <article key={e.id} className="ecard">
-              <div className="top"><span className={`tile ${e.jenis === "PAS" ? "orange" : ""}`}><Icon name="book" /></span><span className={`pill ${s.c}`}>{s.l}</span></div>
+              <div className="top"><span className={`tile ${e.jenis === "SAS" ? "orange" : ""}`}><Icon name="book" /></span><span className={`pill ${s.c}`}>{s.l}</span></div>
               <div><span className="sub2">{e.jenis} · {e.mapel}</span><h3>{e.judul}</h3></div>
               <div className="meta-row" style={{ margin: 0 }}>
                 <span><Icon name="users" size="sm" /> {e.kelas.join(", ")}</span>
