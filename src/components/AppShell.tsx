@@ -27,7 +27,7 @@ export default function AppShell({ nama, role, menu, children }: { nama: string;
           <button className="iconbtn burger" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open} aria-controls="menu-utama"><Icon name="menu" /></button>
           <div className="brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="logo-img" src="/logo-smk.jpg" alt="Logo SMK Prapanca 1 Surabaya" width={38} height={38} />
+            <img className="logo-img" src="/logo-smk.png" alt="Logo SMK Prapanca 1 Surabaya" width={38} height={38} />
             <span><b>SMK Prapanca 1</b><small>Surabaya · Ujian online</small></span>
           </div>
           <nav id="menu-utama" className="menu" aria-label="Menu utama">

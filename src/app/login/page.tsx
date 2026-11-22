@@ -12,7 +12,7 @@ export default function LoginPage() {
       <section className="auth-hero">
         <div className="brand" style={{ position: "relative", zIndex: 1 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="logo-img" src="/logo-smk.jpg" alt="Logo SMK Prapanca 1 Surabaya" width={56} height={56} style={{ background: "#fff", padding: 4 }} />
+          <img className="logo-img" src="/logo-smk.png" alt="Logo SMK Prapanca 1 Surabaya" width={56} height={56} />
           <span>SMK Prapanca 1 Surabaya<small style={{ color: "#fde68a" }}>Platform ujian online</small></span>
         </div>
         <div style={{ position: "relative", zIndex: 1, marginTop: 40 }}>

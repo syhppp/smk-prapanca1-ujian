@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Ujian Online · SMK Prapanca 1 Surabaya",
-  icons: { icon: "/logo-smk.jpg" },
+  icons: { icon: "/logo-smk.png" },
   description: "Ujian STS dan SAS online",
 };
 
