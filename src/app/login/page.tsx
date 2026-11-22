@@ -16,27 +16,27 @@ export default function LoginPage() {
       </header>
 
       <main className="auth-body">
-        <div className="auth-stage">
-          {/* the full school emblem, centred, with the glass card over its lower part */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="auth-emblem" src="/logo-smk-lg.png" alt="" aria-hidden="true" width={692} height={692} />
-          <form action={action} className="auth-card">
-            <h1>Masuk ke ruang ujian</h1>
-            <p className="sub">Pakai username dan password dari sekolah.</p>
-            <div className="stack">
-              <div><label className="l" htmlFor="username">Username</label><input className="i" id="username" name="username" autoComplete="username" autoCapitalize="none" required /></div>
-              <div>
-                <label className="l" htmlFor="password">Password</label>
-                <div className="pw">
-                  <input className="i" id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required />
-                  <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Sembunyikan password" : "Tampilkan password"}><Icon name={show ? "eyeoff" : "eye"} /></button>
-                </div>
-              </div>
-              {error && <p className="err" role="alert">{error}</p>}
-              <button className="btn block" disabled={pending}>{pending ? "Memeriksa…" : "Masuk"}</button>
-            </div>
-          </form>
+        <div className="auth-copy">
+          <h1>Ujian tertata.<br />Siswa tetap fokus.</h1>
+          <p>STS dan SAS dikerjakan dari HP. Setiap jawaban langsung tersimpan.</p>
         </div>
+
+        <form action={action} className="auth-card">
+          <h2>Masuk ke ruang ujian</h2>
+          <p className="sub">Pakai username dan password dari sekolah.</p>
+          <div className="stack">
+            <div><label className="l" htmlFor="username">Username</label><input className="i" id="username" name="username" autoComplete="username" autoCapitalize="none" required /></div>
+            <div>
+              <label className="l" htmlFor="password">Password</label>
+              <div className="pw">
+                <input className="i" id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required />
+                <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Sembunyikan password" : "Tampilkan password"}><Icon name={show ? "eyeoff" : "eye"} /></button>
+              </div>
+            </div>
+            {error && <p className="err" role="alert">{error}</p>}
+            <button className="btn block" disabled={pending}>{pending ? "Memeriksa…" : "Masuk"}</button>
+          </div>
+        </form>
       </main>
 
       <footer className="auth-foot">Lupa password? Minta ke admin sekolah atau wali kelas.</footer>
