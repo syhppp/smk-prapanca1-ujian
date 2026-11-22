@@ -108,13 +108,22 @@ export default function ExamClient(props: { examId: string; judul: string; duras
     return () => (clearInterval(t), clearInterval(hb));
   }, [aktif, api, applyStatus]);
 
-  const selesai = useCallback(async () => {
+  // password: needed to submit early; the time-up auto-submit sends none
+  const selesai = useCallback(async (password?: string) => {
     if (finishing.current) return;
     finishing.current = true;
     try {
-      const st = await kumpulkan(flush, () => post(`${api}/selesai`));
+      const st = await kumpulkan(flush, async () => {
+        const d = await post(`${api}/selesai`, { password });
+        if (d.error) {
+          setPesan(d.error);
+          return { status: "SALAH" };
+        }
+        return d;
+      });
       if (st === "DIPUTUS") setFase("diputus");
       else if (st === "SELESAI") setFase("selesai");
+      else if (st === "SALAH") return;
       else setPesan("Jawaban belum terkirim karena sinyal lemah. Jangan tutup halaman; coba lagi sebentar.");
     } catch {
       setPesan("Gagal mengumpulkan: tidak ada sinyal. Coba lagi.");
@@ -352,11 +361,15 @@ export default function ExamClient(props: { examId: string; judul: string; duras
               <div><b style={{ color: "var(--danger)" }}>{questions.length - nDij}</b><span>Belum</span></div>
               <div><b style={{ color: "#b45309" }}>{nRagu}</b><span>Ragu-ragu</span></div>
             </div>
-            {pesan && <p className="err">{pesan}</p>}
-            <div className="row">
-              <button className="btn light" style={{ flex: 1 }} onClick={() => setKonfirmasi(false)}>Periksa lagi</button>
-              <button className="btn green" style={{ flex: 1 }} onClick={selesai}><Icon name="send" size="sm" /> Kumpulkan</button>
-            </div>
+            <form action={(f) => selesai(String(f.get("password") ?? ""))}>
+              <label className="l" htmlFor="pk-kumpul" style={{ marginTop: 14 }}>Password Keluar</label>
+              <input id="pk-kumpul" name="password" type="password" className="i" placeholder="Minta ke pengawas" autoComplete="off" required />
+              {pesan && <p className="err" role="alert">{pesan}</p>}
+              <div className="row" style={{ marginTop: 12 }}>
+                <button type="button" className="btn light" style={{ flex: 1 }} onClick={() => (setPesan(""), setKonfirmasi(false))}>Periksa lagi</button>
+                <button className="btn green" style={{ flex: 1 }}><Icon name="send" size="sm" /> Kumpulkan</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
