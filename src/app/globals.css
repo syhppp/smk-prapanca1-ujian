@@ -554,4 +554,77 @@
     .q-card, .opt, #teks, .nums button, .fsz, .sheet > div, .modal .card, .lock .card { background: rgb(255 255 255 / 94%); }
     .opt.on { background: var(--primary-50); }
   }
+  /* ===== theme layer: neo-brutalism + liquid glass. Frosted surfaces keep their blur, but get an ink outline and a
+     hard offset shadow; buttons press into their shadow. Loaded last so it restyles every page without touching layout. ===== */
+  :root { --ink: #111; --bru: 2px solid var(--ink); --hard: 4px 4px 0 var(--ink); --hard-sm: 3px 3px 0 var(--ink);
+          --glass-b: linear-gradient(145deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 58%)); }
+  body { background-color: #eef1f8;
+    background-image: radial-gradient(55vmax 40vmax at 0% 0%, rgb(64 156 255 / 30%), transparent 70%),
+                      radial-gradient(45vmax 36vmax at 100% 30%, rgb(245 207 0 / 26%), transparent 70%),
+                      radial-gradient(50vmax 40vmax at 20% 100%, rgb(100 210 255 / 26%), transparent 70%);
+    background-attachment: fixed; }
+  h1 { font-weight: 800; letter-spacing: -.035em; } h2 { font-weight: 800; }
+  .card, .panel, .inset, .kpis, .pass, .live, .q-card, .opt, .sheet > div, .modal .card, .lock .card, .more-pop {
+    background: var(--glass-b); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+    border: var(--bru); box-shadow: var(--hard); }
+  .board { border: var(--bru); box-shadow: var(--hard); }
+  .board3d { box-shadow: 6px 6px 0 var(--ink); }
+  .topbar, .tabbar, .ex-nav, .formbar { border: var(--bru); box-shadow: var(--hard); }
+  .ex-top { box-shadow: none; border-bottom: var(--bru); }
+  .pass-top { border-bottom: var(--bru); }
+  th { border-bottom: var(--bru); color: var(--fg-2); }
+  /* buttons: flat colour, ink outline, press into the shadow */
+  .btn { border: var(--bru); border-radius: 12px; font-weight: 700; box-shadow: var(--hard-sm); transition: transform .08s, box-shadow .08s, background .15s; }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  .btn.light { background: #fff; color: var(--ink); } .btn.light:hover { background: var(--gold-50); }
+  .btn.ghost { border-color: transparent; box-shadow: none; } .btn.ghost:hover { transform: none; box-shadow: none; }
+  .btn:disabled { box-shadow: none; transform: none; }
+  .ex-nav .btn.light { background: rgb(255 255 255 / 70%); color: var(--ink); }
+  .btn.ragu { background: #fff; color: #6b3a00; } .btn.ragu.on { background: #ffcc00; color: #2b1c00; }
+  .iconbtn { background: #fff; border: var(--bru); box-shadow: 2px 2px 0 var(--ink); }
+  .iconbtn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .avatar { border: var(--bru); }
+  /* selection = school gold with ink text */
+  .menu a { border: 2px solid transparent; } .menu a.on { background: var(--gold); color: var(--ink); border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .tabbar a { border: 2px solid transparent; } .tabbar a.on { background: var(--gold); color: var(--ink); border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .seg { background: rgb(255 255 255 / 60%); border: var(--bru); } .seg .on { background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .seg .on .c { color: var(--ink); }
+  .fchip { border: var(--bru); box-shadow: 2px 2px 0 var(--ink); background: #fff; }
+  .check { border: var(--bru); background: rgb(255 255 255 / 75%); }
+  .judge { border: var(--bru); background: #fff; }
+  input.i, select.i, textarea.i { border: var(--bru); background-color: rgb(255 255 255 / 82%); }
+  input.i:focus, select.i:focus, textarea.i:focus { border-color: var(--primary); box-shadow: 3px 3px 0 var(--primary); }
+  .file { border: 2px dashed var(--ink); background: rgb(255 255 255 / 55%); }
+  .pill { border: 1.5px solid var(--ink); font-weight: 700; }
+  .tile { border: var(--bru); box-shadow: 2px 2px 0 var(--ink); }
+  .empty .tile { box-shadow: none; }
+  .note { border: var(--bru); box-shadow: var(--hard-sm); }
+  .answer { border: var(--bru); background: rgb(255 255 255 / 70%); }
+  .steps .dot { box-shadow: inset 0 0 0 2px var(--ink); }
+  .meter i { box-shadow: inset 0 0 0 1px var(--ink); }
+  .toast { border: var(--bru); box-shadow: var(--hard); }
+  .timer { border: var(--bru); }
+  .opt.on { border-color: var(--ink); background: linear-gradient(145deg, rgb(0 113 227 / 24%), rgb(0 113 227 / 10%)); box-shadow: 4px 4px 0 var(--primary); }
+  .opt:active { transform: translate(2px, 2px); }
+  .nums button, .sum div { border: var(--bru); }
+  .q-num { border: var(--bru); }
+  .more-pop { border-radius: 14px; }
+  /* login: light glass card with ink text, gold hard shadow, gold button */
+  .auth-copy h1 { font-weight: 800; }
+  .auth-card { color: var(--ink); background: linear-gradient(150deg, rgb(255 255 255 / 92%), rgb(255 255 255 / 80%)); border: 2px solid #000; box-shadow: 8px 8px 0 var(--gold); }
+  .auth-card::before { display: none; }
+  .auth-card .sub, .auth-card label.l { color: var(--fg-2); }
+  .auth-card input.i { color: var(--ink); background: rgb(255 255 255 / 90%); border: 2px solid #000; }
+  .auth-card input.i:hover { border-color: #000; }
+  .auth-card input.i:focus { background: #fff; border-color: var(--primary); box-shadow: 3px 3px 0 var(--primary); }
+  .auth-card input.i:-webkit-autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
+  .auth-card .pw button { color: var(--muted); } .auth-card .pw button:hover { color: var(--ink); background: var(--fill); }
+  .auth-card .err { color: var(--danger); }
+  .auth-card .btn { background: var(--gold); color: #000; border: 2px solid #000; box-shadow: 4px 4px 0 #000; }
+  .auth-card .btn:hover { background: #ffdc2e; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
+  .auth-card .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card, .panel, .inset, .kpis, .pass, .live, .q-card, .opt, .sheet > div, .modal .card, .lock .card, .more-pop { background: rgb(255 255 255 / 95%); }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
