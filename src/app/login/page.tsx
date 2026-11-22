@@ -4,20 +4,6 @@ import { useActionState, useState } from "react";
 import Icon from "@/components/Icon";
 import { login } from "./actions";
 
-/** The school emblem's pentagon (yellow, five white circles at the corners), drawn large behind the glass card. */
-function Pentagon() {
-  const pts = "100,24 176.1,79.3 147,168.7 53,168.7 23.9,79.3";
-  return (
-    <svg className="auth-penta" viewBox="0 0 200 200" aria-hidden="true">
-      <polygon points={pts} fill="#f5cf00" stroke="#06152e" strokeWidth="3" strokeLinejoin="round" />
-      {pts.split(" ").map((p) => {
-        const [cx, cy] = p.split(",");
-        return <circle key={p} cx={cx} cy={cy} r="13" fill="#fff" stroke="#06152e" strokeWidth="3" />;
-      })}
-    </svg>
-  );
-}
-
 export default function LoginPage() {
   const [error, action, pending] = useActionState(login, null);
   const [show, setShow] = useState(false);
@@ -30,15 +16,12 @@ export default function LoginPage() {
       </header>
 
       <main className="auth-body">
-        <div className="auth-copy">
-          <h1>Ujian tertata.<br />Siswa tetap fokus.</h1>
-          <p>STS dan SAS dikerjakan dari HP. Setiap jawaban langsung tersimpan.</p>
-        </div>
-
         <div className="auth-stage">
-          <Pentagon />
+          {/* the full school emblem, centred, with the glass card over its lower part */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="auth-emblem" src="/logo-smk-lg.png" alt="" aria-hidden="true" width={692} height={692} />
           <form action={action} className="auth-card">
-            <h2>Masuk ke ruang ujian</h2>
+            <h1>Masuk ke ruang ujian</h1>
             <p className="sub">Pakai username dan password dari sekolah.</p>
             <div className="stack">
               <div><label className="l" htmlFor="username">Username</label><input className="i" id="username" name="username" autoComplete="username" autoCapitalize="none" required /></div>
