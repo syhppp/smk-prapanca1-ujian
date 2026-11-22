@@ -127,7 +127,7 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
         const list = shown.filter((e) => status(e, now) === k);
         if (k === "jadwal") list.reverse(); // exams arrive newest first; upcoming reads better soonest first
         return list.length > 0 && (
-          <section key={k} className="group" aria-labelledby={`g-${k}`}>
+          <section key={k} className={`group ${k}`} aria-labelledby={`g-${k}`}>
             <h2 className="group-h" id={`g-${k}`}>{label} <span className="n">{list.length}</span></h2>
             <div className="inset">{list.map((e) => row(e, k))}</div>
           </section>

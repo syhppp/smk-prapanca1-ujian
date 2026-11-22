@@ -608,3 +608,69 @@
     .card, .panel, .inset, .kpis, .board, .pass, .live, .q-card, .opt, .sheet > div, .modal .card, .lock .card, .more-pop { background: rgb(255 255 255 / 95%); }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ===== colour pass: flat pastel surfaces on lavender, each kind of thing has its own colour (still frosted, still inked) ===== */
+  :root { --c-peach: #ffc79a; --c-mint: #a6efc4; --c-sky: #a8dcff; --c-pink: #ffb6d6; --c-lemon: #ffe678; --c-lilac: #d9ccff; --c-lav: #c5b5ff;
+          --fg-soft: #3b3557; }
+  body { background-color: var(--c-lav);
+    background-image: radial-gradient(50vmax 36vmax at 0% 0%, rgb(255 255 255 / 45%), transparent 70%),
+                      radial-gradient(44vmax 34vmax at 100% 20%, rgb(255 182 214 / 55%), transparent 70%),
+                      radial-gradient(50vmax 38vmax at 15% 100%, rgb(168 220 255 / 55%), transparent 70%); }
+  .sub, .mut, .eyebrow, .hint { color: var(--fg-soft); }
+  .card, .panel, .inset, .kpis, .live, .pass { --t: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--t) 86%, transparent), color-mix(in srgb, var(--t) 70%, transparent)); }
+  /* panels cycle through colours down the page */
+  .panel:nth-of-type(4n+1), .card:nth-of-type(4n+1) { --t: var(--c-peach); }
+  .panel:nth-of-type(4n+2), .card:nth-of-type(4n+2) { --t: var(--c-sky); }
+  .panel:nth-of-type(4n+3), .card:nth-of-type(4n+3) { --t: var(--c-mint); }
+  .panel:nth-of-type(4n+4), .card:nth-of-type(4n+4) { --t: var(--c-pink); }
+  .panel .panel, .modal .card, .lock .card, .sheet > div { --t: #fff; }
+  .board { --t: var(--c-lemon); }
+  .tally:nth-child(1) { background: var(--c-sky); } .tally:nth-child(2) { background: var(--c-lilac); }
+  .tally:nth-child(3) { background: var(--c-mint); } .tally:nth-child(4) { background: var(--c-peach); }
+  .tally:hover { filter: brightness(1.05); } .tally.alert { background: var(--c-pink); }
+  .tally.alert b { color: var(--ink); } .tally.alert small { color: var(--fg-soft); }
+  /* exam list: the group sets the colour */
+  .group.buka .inset { --t: var(--c-mint); } .group.jadwal .inset { --t: var(--c-sky); } .group.tutup .inset { --t: var(--c-peach); }
+  .xrow:hover { background: rgb(255 255 255 / 40%); }
+  .list-row:hover { background: rgb(255 255 255 / 40%); }
+  .kpis { --t: var(--c-lemon); }
+  .pass { --t: #fff; } .pass.sas { --t: #fff6c4; }
+  .live { --t: var(--c-mint); }
+  /* status colours with ink outline */
+  .p-blue { background: var(--c-sky); color: var(--ink); } .p-green { background: var(--c-mint); color: var(--ink); } .p-amber, .p-orange { background: #ffd48a; color: var(--ink); }
+  .p-red { background: #ff9fa6; color: var(--ink); } .p-gray { background: #fff; color: var(--ink); }
+  .tile { background: linear-gradient(160deg, #5fb4ff, #2f86ec); color: #fff; } .tile.orange { background: linear-gradient(160deg, #ffe678, #ffc400); color: var(--ink); }
+  .note.info { background: var(--c-sky); color: var(--ink); } .note.warn { background: #ffd48a; color: var(--ink); }
+  .feed .fi { background: var(--c-sky); color: var(--ink); } .feed .fi.red { background: #ff9fa6; color: var(--ink); } .feed .fi.green { background: var(--c-mint); color: var(--ink); } .feed .fi.gray { background: #fff; color: var(--ink); }
+  .feed .fi, .person .avatar { border: var(--bru); }
+  .avatar { background: linear-gradient(160deg, #ff8fc0, #8a6bff); }
+  .steps .ok .dot { background: var(--c-mint); color: var(--ink); } .steps .now .dot { background: var(--c-lemon); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .steps li:not(:last-child)::after { background: var(--ink); width: 2px; }
+  .meter i.on { background: var(--c-mint); }
+  .qcount div:nth-child(1) { background: var(--c-sky); } .qcount div:nth-child(2) { background: var(--c-mint); } .qcount div:nth-child(3) { background: var(--c-peach); }
+  .q-num { background: var(--c-pink); color: var(--ink); }
+  .q-opt.key { background: var(--c-mint); color: var(--ink); }
+  .qnav a.on { background: var(--c-lemon); color: var(--ink); } .qnav a.on .pill { background: #fff; color: var(--ink); }
+  .judge .yes[aria-pressed="true"] { background: var(--c-mint); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .judge .no[aria-pressed="true"] { background: #ff9fa6; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .btn { background: #6a4dff; color: #fff; } .btn:hover { background: #5a3df0; }
+  .btn.green { background: #2fcf7a; color: var(--ink); } .btn.red { background: #ff5c6a; color: var(--ink); }
+  .btn.light { background: #fff; color: var(--ink); } .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: rgb(255 255 255 / 55%); }
+  .more-pop { --t: #fff; }
+  /* student pass */
+  .pass-top { background: linear-gradient(135deg, #7ec8ff, #8a6bff); color: var(--ink); } .pass.sas .pass-top { background: linear-gradient(135deg, #ffe678, #ffb36b); color: var(--ink); }
+  .pass-kind { background: #fff; border: var(--bru); }
+  /* exam screen */
+  .q-card { background: linear-gradient(145deg, rgb(255 243 184 / 92%), rgb(255 243 184 / 74%)); }
+  .opt:nth-child(4n+1) { background: linear-gradient(145deg, rgb(255 199 154 / 80%), rgb(255 199 154 / 55%)); }
+  .opt:nth-child(4n+2) { background: linear-gradient(145deg, rgb(168 220 255 / 80%), rgb(168 220 255 / 55%)); }
+  .opt:nth-child(4n+3) { background: linear-gradient(145deg, rgb(166 239 196 / 80%), rgb(166 239 196 / 55%)); }
+  .opt:nth-child(4n+4) { background: linear-gradient(145deg, rgb(255 182 214 / 80%), rgb(255 182 214 / 55%)); }
+  .opt.on { background: #fff; border-color: var(--ink); box-shadow: 4px 4px 0 #6a4dff; }
+  .opt .h { background: #fff; border: var(--bru); } .opt.on .h { background: #6a4dff; color: #fff; }
+  .nums .d { background: var(--c-mint); color: var(--ink); } .nums .r { background: var(--c-lemon); color: var(--ink); } .nums .c { box-shadow: 3px 3px 0 #6a4dff; }
+  .noselect::before { background: radial-gradient(60vmax 44vmax at 0% 6%, rgb(255 182 214 / 60%), transparent 70%), radial-gradient(50vmax 40vmax at 100% 38%, rgb(255 230 120 / 55%), transparent 70%), radial-gradient(56vmax 44vmax at 12% 100%, rgb(168 220 255 / 60%), transparent 70%); }
+  .timer { background: var(--ink); color: #fff; }
+  .sum div:nth-child(1) { background: var(--c-mint); } .sum div:nth-child(2) { background: #ff9fa6; } .sum div:nth-child(3) { background: var(--c-lemon); }
+  .sum b { color: var(--ink) !important; } .sum span { color: var(--fg-soft); }
