@@ -8,6 +8,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const g = await prisma.gambar.findUnique({ where: { id } });
   if (!g) return new Response("Tidak ditemukan", { status: 404 });
   return new Response(new Uint8Array(g.data), {
-    headers: { "Content-Type": g.mime, "Cache-Control": "private, max-age=31536000, immutable" },
+    headers: {
+      "Content-Type": g.mime,
+      "Cache-Control": "private, max-age=31536000, immutable",
+      // an SVG opened directly could run script on this origin; still shows fine inside <img>
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "sandbox",
+    },
   });
 }
