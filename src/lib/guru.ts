@@ -19,3 +19,12 @@ export async function daftarKelas(): Promise<string[]> {
   const rows = await prisma.user.findMany({ where: { role: "SISWA" }, distinct: ["kelas"], select: { kelas: true }, orderBy: { kelas: "asc" } });
   return rows.map((r) => r.kelas!).filter(Boolean);
 }
+
+/** Subjects this teacher already uses (exams and materials), offered as suggestions. */
+export async function mapelSaya(guruId: string): Promise<string[]> {
+  const [a, b] = await Promise.all([
+    prisma.exam.findMany({ where: { guruId }, distinct: ["mapel"], select: { mapel: true } }),
+    prisma.materi.findMany({ where: { guruId }, distinct: ["mapel"], select: { mapel: true } }),
+  ]);
+  return [...new Set([...a, ...b].map((x) => x.mapel))].sort();
+}

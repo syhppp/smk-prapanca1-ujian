@@ -80,8 +80,8 @@ export async function hapusUser(form: FormData): Promise<void> {
   const me = await requireRole("ADMIN");
   const id = String(form.get("id"));
   if (id === me.id) return;
-  const user = await prisma.user.findUnique({ where: { id }, include: { _count: { select: { exams: true } } } });
-  if (!user || user._count.exams > 0) return; // guru with exams cannot be deleted (would orphan exams)
+  const user = await prisma.user.findUnique({ where: { id }, include: { _count: { select: { exams: true, materi: true } } } });
+  if (!user || user._count.exams + user._count.materi > 0) return; // guru with exams or materials cannot be deleted (would orphan them)
   await prisma.user.delete({ where: { id } });
   revalidatePath("/admin/pengguna");
 }

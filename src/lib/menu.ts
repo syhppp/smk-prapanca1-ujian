@@ -9,6 +9,7 @@ export async function menuFor(user: User): Promise<MenuItem[]> {
       { href: "/guru", label: "Ujian saya", short: "Ujian", icon: "clip" },
       { href: "/guru/ujian/baru", label: "Buat ujian", short: "Buat", icon: "plus" },
       { href: "/guru/hasil", label: "Hasil & koreksi", short: "Hasil", icon: "file" },
+      { href: "/guru/materi", label: "Materi", short: "Materi", icon: "book" },
     ];
   const [aktif, terkunci] = await Promise.all([
     prisma.attempt.count({ where: { status: "BERJALAN", batasWaktu: { gt: new Date() } } }),
@@ -19,6 +20,7 @@ export async function menuFor(user: User): Promise<MenuItem[]> {
     { href: "/admin/ujian", label: "Daftar ujian", short: "Ujian", icon: "clip" },
     { href: "/admin/pantau", label: "Pantau ujian", short: "Pantau", icon: "radio", badge: terkunci || aktif, badgeLive: !terkunci },
     { href: "/admin/hasil", label: "Hasil & penilaian", short: "Hasil", icon: "file" },
+    { href: "/guru/materi", label: "Materi", short: "Materi", icon: "book" },
     { href: "/admin/pengguna", label: "Pengguna", short: "Pengguna", icon: "users" },
   ];
 }

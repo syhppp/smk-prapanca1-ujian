@@ -40,6 +40,7 @@ model User {
   exams        Exam[]
   attempts     Attempt[]
   violations   Violation[]
+  materi       Materi[]
 }
 
 model Session {
@@ -143,4 +144,34 @@ model Gambar {
   exam   Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
   mime   String
   data   Bytes
+}
+
+/// E-learning material for one or more classes. Students see it only when their User.kelas is listed.
+model Materi {
+  id     String         @id @default(cuid())
+  guruId String
+  guru   User           @relation(fields: [guruId], references: [id])
+  judul  String
+  mapel  String
+  kelas  String[]
+  isi    String         @default("")
+  tautan String[]
+  dibuat DateTime       @default(now())
+  diubah DateTime       @updatedAt
+  berkas BerkasMateri[]
+
+  @@index([mapel])
+}
+
+/// Uploaded file of a material, stored in the database (no file storage on Vercel). Served by /api/materi/berkas/<id>.
+model BerkasMateri {
+  id       String @id @default(cuid())
+  materiId String
+  materi   Materi @relation(fields: [materiId], references: [id], onDelete: Cascade)
+  nama     String
+  mime     String
+  ukuran   Int
+  data     Bytes
+
+  @@index([materiId])
 }

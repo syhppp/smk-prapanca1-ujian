@@ -26,7 +26,7 @@ export default async function PenggunaPage({ searchParams }: { searchParams: Pro
   const [users, kelasList, counts] = await Promise.all([
     prisma.user.findMany({
       where, orderBy: [{ role: "asc" }, { kelas: "asc" }, { nama: "asc" }],
-      select: { id: true, nama: true, username: true, role: true, kelas: true, _count: { select: { exams: true } } },
+      select: { id: true, nama: true, username: true, role: true, kelas: true, _count: { select: { exams: true, materi: true } } },
     }),
     prisma.user.findMany({ where: { role: "SISWA" }, distinct: ["kelas"], select: { kelas: true }, orderBy: { kelas: "asc" } }),
     prisma.user.groupBy({ by: ["role"], _count: true }),
@@ -66,7 +66,7 @@ export default async function PenggunaPage({ searchParams }: { searchParams: Pro
                 <span className="btn ghost sm"><Icon name="edit" size="sm" /> Ubah</span>
               </summary>
               <EditForm u={{ id: u.id, nama: u.nama, username: u.username, role: u.role, kelas: u.kelas }} />
-              {u.id !== me.id && u._count.exams === 0 && (
+              {u.id !== me.id && u._count.exams + u._count.materi === 0 && (
                 <form action={hapusUser} className="panel-b" style={{ paddingTop: 0 }}>
                   <input type="hidden" name="id" value={u.id} />
                   <ConfirmButton className="btn ghost sm danger" title="Hapus pengguna?" message={`${u.nama} tidak bisa login lagi.`} okLabel="Hapus">

@@ -723,3 +723,9 @@
   .auth-card .pw button { color: var(--fg-soft); } .auth-card .pw button:hover { color: var(--ink); background: var(--fill); }
   .auth-card .err { color: #b0000f; }
   .auth-card .btn { box-shadow: 4px 4px 0 var(--ink); }
+
+  /* ===== e-learning ===== */
+  .materi-isi { white-space: pre-wrap; line-height: 1.7; font-size: 16px; overflow-wrap: anywhere; }
+  .materi-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar .seg a { min-height: 34px; }
+  @media (max-width: 560px) { .topbar .seg { order: 3; width: 100%; } .topbar .seg a { flex: 1; } }

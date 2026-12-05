@@ -4,9 +4,9 @@ import { requireRole } from "@/lib/auth";
 import { statusEfektif } from "@/lib/attempt";
 import Icon from "@/components/Icon";
 import PageHead from "@/components/PageHead";
+import SiswaTop from "@/components/SiswaTop";
 
 const BADGE = { BERJALAN: ["Sedang dikerjakan", "p-amber"], SELESAI: ["Sudah dikumpulkan", "p-green"], DIPUTUS: ["Akses diputus", "p-red"] } as const;
-const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 /** One Wallet-style pass per open exam: subject on a coloured band (STS blue, SAS school gold), facts, then the action. */
 export default async function SiswaHome() {
@@ -19,16 +19,7 @@ export default async function SiswaHome() {
   });
   return (
     <>
-      <header className="topbar">
-        <div className="in">
-          <div className="brand">{/* eslint-disable-next-line @next/next/no-img-element */}<img className="logo-img" src="/logo-smk.png" alt="Logo SMK Prapanca 1 Surabaya" width={40} height={40} /><span>SMK Prapanca 1 Surabaya<small>Ruang ujian siswa</small></span></div>
-          <div className="who">
-            <span className="avatar" aria-hidden="true">{initials(user.nama)}</span>
-            <span className="meta hide-sm"><b>{user.nama}</b><br /><span>{user.kelas}</span></span>
-            <form action="/logout" method="post"><button className="iconbtn" aria-label="Keluar" title="Keluar"><Icon name="logout" /></button></form>
-          </div>
-        </div>
-      </header>
+      <SiswaTop user={user} aktif="ujian" />
       <main className="narrow">
         <PageHead eyebrow={`Halo, ${user.nama.split(" ")[0]}`} title="Ujian hari ini" sub={`Kelas ${user.kelas ?? "-"}`} />
         {exams.map((e) => {
