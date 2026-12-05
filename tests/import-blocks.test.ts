@@ -12,6 +12,12 @@ test("Word auto-numbering and an image inside an option", () => {
   expect(q[0].options[1].html).toContain("<img");
 });
 
+test("Word hyperlinks are unwrapped so the unsanitized preview has no javascript: link", () => {
+  const b = blocksFromDocxHtml('<p>1. Buka <a href="javascript:alert(1)">di <b>sini</b></a> ya</p>');
+  expect(b[0].html).not.toContain("<a");
+  expect(b[0].html).toContain("Buka di <b>sini</b> ya");
+});
+
 test("a table after the question paragraph stays in the question", () => {
   const html = "<p>1. Perhatikan tabel:</p><table><tr><td>a</td><td>b</td></tr></table><p>A. x</p><p>B. y</p><p>Jawaban : A</p>";
   const q = parseQuestions(blocksFromDocxHtml(html));

@@ -15,7 +15,11 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export async function createSession(userId: string): Promise<void> {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + LIFETIME_MS);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + LIFETIME_MS);
+  // getCurrentUser already rejects expired rows; prune this user's so the table does not grow forever
+  // (per user, so a whole class logging in at once does not contend on the same rows)
+  await prisma.session.deleteMany({ where: { userId, expiresAt: { lt: now } } });
   await prisma.session.create({ data: { tokenHash: sha256(token), userId, expiresAt } });
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,

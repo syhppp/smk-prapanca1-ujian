@@ -20,6 +20,8 @@ export function blocksFromTxt(txt: string): Block[] {
  */
 export function blocksFromDocxHtml(html: string, formats: ListFormat[] = []): Block[] {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  // a Word hyperlink may be javascript:; the preview renders this html unsanitized, and saved soal drop links anyway
+  doc.body.querySelectorAll("a").forEach((a) => a.replaceWith(...Array.from(a.childNodes)));
   // formats are matched by position; if counts differ they would shift, so fall back to context
   if (formats.length !== doc.body.querySelectorAll("li").length) formats = [];
   const out: Block[] = [];
