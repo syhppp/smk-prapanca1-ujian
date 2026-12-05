@@ -729,3 +729,16 @@
   .materi-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .topbar .seg a { min-height: 34px; }
   @media (max-width: 560px) { .topbar .seg { order: 3; width: 100%; } .topbar .seg a { flex: 1; } }
+
+  /* ===== navbar profile: keep the logout button inside the rounded bar (no hard shadow poking past the curve) ===== */
+  .topbar .in { padding-right: 10px; }
+  .topbar .who { gap: 10px; padding: 3px 3px 3px 4px; border-radius: 999px; }
+  .topbar .who .meta { line-height: 1.25; text-align: left; }
+  .topbar .who .meta b { font-size: 14px; }
+  .topbar .avatar { width: 34px; height: 34px; }
+  .topbar .iconbtn { width: 36px; height: 36px; box-shadow: none; flex: none; }
+  .topbar .iconbtn:hover { background: #fff1d6; color: var(--danger); }
+  .topbar .iconbtn:active { transform: scale(.94); }
+  /* six admin menu items + brand + profile do not fit a 1366px laptop: drop the name text there (avatar stays) and tighten items */
+  @media (min-width: 1200px) { .shell .topbar { width: min(1280px, calc(100% - 56px)); } }
+  @media (max-width: 1339px) { .shell .who .meta { display: none; } .menu a { padding: 0 12px; gap: 6px; } }
