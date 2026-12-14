@@ -3,21 +3,25 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { requireExamOwner } from "@/lib/guru";
+import { statusEfektif, whereSelesai } from "@/lib/attempt";
 
-export async function setKoreksi(answerId: string, benar: boolean): Promise<void> {
+/** Only final answers can be marked: a mark on a draft would otherwise score whatever the student types next. false = refused. */
+export async function setKoreksi(answerId: string, benar: boolean): Promise<boolean> {
   const a = await prisma.answer.findUnique({ where: { id: answerId }, include: { attempt: true } });
-  if (!a) return;
+  if (!a) return false;
   await requireExamOwner(a.attempt.examId);
+  if (statusEfektif(a.attempt, new Date()) !== "SELESAI") return false;
   await prisma.answer.update({ where: { id: answerId }, data: { koreksi: benar } });
+  return true;
 }
 
-/** Every finished attempt with an empty or missing essay answer gets koreksi = false. */
+/** Every finished attempt (including time-up ones never synced) with an empty or missing essay answer gets koreksi = false. */
 export async function tandaiKosongSalah(examId: string): Promise<void> {
   await requireExamOwner(examId);
   const [esai, attempts] = await Promise.all([
     prisma.question.findMany({ where: { examId, jenis: "ESAI" }, select: { id: true } }),
     // only finished attempts: a student still working may yet answer
-    prisma.attempt.findMany({ where: { examId, status: "SELESAI" }, include: { answers: true } }),
+    prisma.attempt.findMany({ where: { examId, ...whereSelesai(new Date()) }, include: { answers: true } }),
   ]);
   const ops = [];
   for (const at of attempts)

@@ -1,6 +1,6 @@
 import type { Exam } from "@prisma/client";
 import prisma from "@/lib/db";
-import { LABEL_PELANGGARAN, statusEfektif, terindikasi, type JenisPelanggaran } from "@/lib/attempt";
+import { LABEL_PELANGGARAN, statusEfektif, terindikasi, whereBerjalan, type JenisPelanggaran } from "@/lib/attempt";
 
 /** Exam availability by schedule (admin "Tutup/Buka ujian" moves the schedule). */
 export function examStatus(e: { mulai: Date; selesai: Date }, now: Date): { k: "jadwal" | "buka" | "tutup"; l: string; c: string } {
@@ -70,16 +70,17 @@ export type FeedItem = { at: string; icon: "play" | "check" | "alert" | "info"; 
 /** Supervision log: starts, submissions and violations, newest first. */
 export async function activityFeed(examIds: string[] | null, limit: number): Promise<FeedItem[]> {
   const where = examIds ? { examId: { in: examIds } } : {};
-  const [attempts, violations] = await Promise.all([
+  // starts and submissions are fetched separately: the latest submission may belong to someone who started long ago
+  const [mulai, kumpul, violations] = await Promise.all([
     prisma.attempt.findMany({ where: { ...where, status: { not: "DIPUTUS" } }, orderBy: { mulai: "desc" }, take: limit, include: { user: true, exam: true } }),
+    prisma.attempt.findMany({ where: { ...where, selesaiPada: { not: null } }, orderBy: { selesaiPada: "desc" }, take: limit, include: { user: true, exam: true } }),
     prisma.violation.findMany({ where, orderBy: { createdAt: "desc" }, take: limit, include: { user: true, exam: true } }),
   ]);
   const ev: FeedItem[] = [];
-  for (const a of attempts) {
-    const u = `${a.exam.mapel} ${a.exam.jenis}`;
-    ev.push({ at: a.mulai.toISOString(), icon: "play", tone: "", who: a.user.nama, what: `Mulai mengerjakan · ${u}` });
-    if (a.selesaiPada) ev.push({ at: a.selesaiPada.toISOString(), icon: "check", tone: "green", who: a.user.nama, what: `Mengumpulkan jawaban · ${u}` });
-  }
+  for (const a of mulai)
+    ev.push({ at: a.mulai.toISOString(), icon: "play", tone: "", who: a.user.nama, what: `Mulai mengerjakan · ${a.exam.mapel} ${a.exam.jenis}` });
+  for (const a of kumpul)
+    ev.push({ at: a.selesaiPada!.toISOString(), icon: "check", tone: "green", who: a.user.nama, what: `Mengumpulkan jawaban · ${a.exam.mapel} ${a.exam.jenis}` });
   for (const v of violations)
     ev.push({
       at: v.createdAt.toISOString(), icon: v.mengunci ? "alert" : "info", tone: v.mengunci ? "red" : "gray", who: v.user.nama,
@@ -120,7 +121,7 @@ export async function examCards(guruId?: string, now = new Date()): Promise<Exam
 /** Exams worth watching now: open by schedule, or with a student still working. */
 export async function examsToWatch(now = new Date()) {
   return prisma.exam.findMany({
-    where: { OR: [{ mulai: { lte: now }, selesai: { gte: now } }, { attempts: { some: { status: "BERJALAN", batasWaktu: { gt: now } } } }] },
+    where: { OR: [{ mulai: { lte: now }, selesai: { gte: now } }, { attempts: { some: whereBerjalan(now) } }] },
     orderBy: { mulai: "asc" },
   });
 }

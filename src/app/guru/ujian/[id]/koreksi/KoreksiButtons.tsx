@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Icon from "@/components/Icon";
+import { toast } from "@/lib/ui";
 import { setKoreksi } from "./actions";
 
 /** Benar/Salah as one segmented control; saves on tap and rolls back if the save fails. */
@@ -13,10 +14,12 @@ export default function KoreksiButtons({ answerId, awal }: { answerId: string; a
     setNilai(b);
     start(async () => {
       try {
-        await setKoreksi(answerId, b);
+        if (await setKoreksi(answerId, b)) return;
+        toast("Siswa ini belum selesai mengerjakan. Koreksi setelah jawabannya final.", "warn");
       } catch {
-        setNilai(lama);
+        toast("Koreksi gagal disimpan. Periksa sinyal.", "err");
       }
+      setNilai(lama);
     });
   };
   return (

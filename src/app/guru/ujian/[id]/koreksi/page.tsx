@@ -1,6 +1,7 @@
 import Link from "next/link";
 import prisma from "@/lib/db";
 import { requireExamOwner } from "@/lib/guru";
+import { whereBerjalan, whereSelesai } from "@/lib/attempt";
 import Icon from "@/components/Icon";
 import PageHead from "@/components/PageHead";
 import KoreksiButtons from "./KoreksiButtons";
@@ -18,19 +19,23 @@ export default async function KoreksiPage({ params, searchParams }: { params: Pr
   const soalId = (await searchParams).soal ?? esai[0]?.id;
   const soal = esai.find((q) => q.id === soalId);
 
-  const [answers, belumPer] = await Promise.all([
+  // only final answers: students still working (incl. the 2-minute grace) can still change theirs
+  const now = new Date();
+  const final = whereSelesai(now);
+  const [answers, belumPer, masihMengerjakan] = await Promise.all([
     soal
       ? prisma.answer.findMany({
-          where: { questionId: soal.id, attempt: { status: { not: "DIPUTUS" } } },
+          where: { questionId: soal.id, attempt: final },
           include: { attempt: { include: { user: { select: { nama: true, kelas: true } } } } },
           orderBy: { attempt: { user: { nama: "asc" } } },
         })
       : [],
     prisma.answer.groupBy({
       by: ["questionId"],
-      where: { questionId: { in: esai.map((q) => q.id) }, koreksi: null, attempt: { status: { not: "DIPUTUS" } } },
+      where: { questionId: { in: esai.map((q) => q.id) }, koreksi: null, attempt: final },
       _count: true,
     }),
+    prisma.attempt.count({ where: { examId: id, ...whereBerjalan(now) } }),
   ]);
   const belumOf = new Map(belumPer.map((b) => [b.questionId, b._count]));
   const belum = belumPer.reduce((s, b) => s + b._count, 0);
@@ -40,6 +45,9 @@ export default async function KoreksiPage({ params, searchParams }: { params: Pr
     <>
       <PageHead eyebrow={`Koreksi esai · ${exam.mapel} ${exam.jenis}`} title={exam.judul} sub="Tandai setiap jawaban Benar atau Salah. Tersimpan otomatis."
         right={<div className="row"><span className={`pill ${belum ? "p-amber" : "p-green"}`}>{belum ? `${belum} belum dikoreksi` : "Semua sudah dikoreksi"}</span><Link className="btn light sm" href="/guru/hasil"><Icon name="left" size="sm" /> Hasil</Link></div>} />
+      {masihMengerjakan > 0 && esai.length > 0 && (
+        <div className="note info" style={{ marginBottom: 16 }}><Icon name="clock" /><div><b>{masihMengerjakan} siswa masih mengerjakan.</b> Jawaban mereka muncul di sini setelah dikumpulkan atau waktunya habis.</div></div>
+      )}
       {esai.length === 0 ? (
         <div className="panel"><div className="empty"><div className="tile"><Icon name="check" /></div>Ujian ini tidak punya soal esai.</div></div>
       ) : (

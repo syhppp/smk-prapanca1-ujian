@@ -16,8 +16,11 @@ export async function simpanSoalChunk(
   mode: "ganti" | "tambah",
   first: boolean,
   items: ParsedQuestion[],
+  /** `<import uuid>:<chunk index>`: a chunk resent after a lost answer is skipped instead of added twice. */
+  kunciImpor: string,
 ): Promise<{ ok: boolean; pesan: string }> {
   await requireExamOwner(examId);
+  if (!/^[\w-]{8,64}:\d{1,4}$/.test(String(kunciImpor))) return { ok: false, pesan: "Data impor tidak valid. Muat ulang halaman lalu impor lagi." };
   if (await examLocked(examId)) return { ok: false, pesan: LOCKED };
   for (const q of items) {
     const okPG =
@@ -41,16 +44,26 @@ export async function simpanSoalChunk(
     options: q.jenis === "PG" ? q.options.map((o) => ({ huruf: o.huruf, html: clean(o.html) })) : undefined,
     kunci: q.jenis === "PG" ? q.kunci : null,
   }));
-  await prisma.$transaction(async (tx) => {
-    if (first && mode === "ganti") {
-      await tx.question.deleteMany({ where: { examId } });
-      await tx.gambar.deleteMany({ where: { examId } });
-    }
-    const max = await tx.question.aggregate({ where: { examId }, _max: { urutan: true } });
-    let urutan = max._max.urutan ?? 0;
-    await tx.gambar.createMany({ data: gambar.map((g) => ({ id: g.id, examId, mime: g.mime, data: Buffer.from(g.base64, "base64") })) });
-    await tx.question.createMany({ data: rows.map((r) => ({ ...r, examId, urutan: ++urutan })) });
-  });
+  // the marker is written in the same transaction as the questions, so "marker exists" means "chunk applied"
+  // (stored in the generic expiring-key table; nothing else reads impor: keys)
+  const penanda = `impor:${examId}:${kunciImpor}`;
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.rateLimit.create({ data: { key: penanda, count: 1, resetAt: new Date(Date.now() + 24 * 3600_000) } });
+      if (first && mode === "ganti") {
+        await tx.question.deleteMany({ where: { examId } });
+        await tx.gambar.deleteMany({ where: { examId } });
+      }
+      const max = await tx.question.aggregate({ where: { examId }, _max: { urutan: true } });
+      let urutan = max._max.urutan ?? 0;
+      await tx.gambar.createMany({ data: gambar.map((g) => ({ id: g.id, examId, mime: g.mime, data: Buffer.from(g.base64, "base64") })) });
+      await tx.question.createMany({ data: rows.map((r) => ({ ...r, examId, urutan: ++urutan })) });
+    });
+  } catch (e) {
+    // duplicate marker = this chunk was applied by an earlier request whose answer was lost
+    if ((e as { code?: string }).code !== "P2002" || !(await prisma.rateLimit.findUnique({ where: { key: penanda } }))) throw e;
+    return { ok: true, pesan: "Bagian ini sudah tersimpan sebelumnya" };
+  }
   revalidatePath(`/guru/ujian/${examId}/soal`);
   return { ok: true, pesan: `${items.length} soal tersimpan` };
 }

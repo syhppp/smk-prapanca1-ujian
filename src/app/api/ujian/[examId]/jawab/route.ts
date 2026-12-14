@@ -1,5 +1,5 @@
 import prisma from "@/lib/db";
-import { bolehSimpanJawaban } from "@/lib/attempt";
+import { bolehSimpanJawaban, MAKS_ESAI } from "@/lib/attempt";
 import { json, readJson, siswaApi } from "@/lib/exam-access";
 import { terkunciSejak } from "@/lib/violations";
 
@@ -22,6 +22,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ examId:
 
   const { items } = await readJson<{ items: Item[] }>(req);
   if (!Array.isArray(items) || items.length > 200) return json({ ok: false, alasan: "data_tidak_valid" }, 400);
+  // never store a cut-off essay as if it were saved: the client caps the textarea at the same length
+  if (items.some((i) => typeof i.teks === "string" && i.teks.length > MAKS_ESAI)) return json({ ok: false, alasan: "terlalu_panjang" }, 400);
   const questions = await prisma.question.findMany({ where: { examId, id: { in: items.map((i) => String(i.questionId)) } } });
   const byId = new Map(questions.map((q) => [q.id, q]));
 
@@ -31,8 +33,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ examId:
     if (!q) continue;
     const opts = (q.options ?? []) as { huruf: string }[];
     const pilihan = q.jenis === "PG" && opts.some((o) => o.huruf === it.pilihan) ? String(it.pilihan) : null;
-    const teks = q.jenis === "ESAI" && typeof it.teks === "string" ? it.teks.slice(0, 10_000) : null;
-    const data = { pilihan, teks, ragu: !!it.ragu };
+    const teks = q.jenis === "ESAI" && typeof it.teks === "string" ? it.teks : null;
+    // a saved essay drops any earlier mark (marking is only allowed once final, this is the second guard)
+    const data = { pilihan, teks, ragu: !!it.ragu, ...(q.jenis === "ESAI" && { koreksi: null }) };
     ops.push(
       prisma.answer.upsert({
         where: { attemptId_questionId: { attemptId: attempt.id, questionId: q.id } },

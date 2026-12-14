@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { requireRole } from "@/lib/auth";
+import { tutupSaatDibuka } from "@/lib/attempt";
 
 export async function simpanPengaturan(_p: { ok: boolean; pesan: string } | null, form: FormData) {
   await requireRole("ADMIN");
@@ -39,7 +40,10 @@ export async function tutupUjian(examId: string): Promise<void> {
   revalidatePath("/admin", "layout");
 }
 
-/** Open now for the exam's duration plus 30 minutes (keeps a later end if one was already set). */
+/**
+ * Open now for the exam's duration plus 30 minutes. Only offered for an exam that is not open, so a later scheduled
+ * end (e.g. tomorrow's slot) is replaced: keeping it left the exam open until then, unlike what the dialog said.
+ */
 export async function bukaUjian(examId: string): Promise<{ ok: boolean; pesan?: string }> {
   await requireRole("ADMIN");
   const exam = await prisma.exam.findUnique({ where: { id: examId }, include: { _count: { select: { questions: true } } } });
@@ -49,7 +53,7 @@ export async function bukaUjian(examId: string): Promise<{ ok: boolean; pesan?: 
   const now = Date.now();
   await prisma.exam.update({
     where: { id: examId },
-    data: { mulai: new Date(Math.min(exam.mulai.getTime(), now)), selesai: new Date(Math.max(exam.selesai.getTime(), now + (exam.durasiMenit + 30) * 60_000)) },
+    data: { mulai: new Date(Math.min(exam.mulai.getTime(), now)), selesai: tutupSaatDibuka(now, exam.durasiMenit) },
   });
   revalidatePath("/admin", "layout");
   return { ok: true };

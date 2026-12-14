@@ -2,6 +2,8 @@ import type { AttemptStatus } from "@prisma/client";
 
 /** Answers still reaching the server this long after the deadline are accepted (queued on a weak signal). */
 export const GRACE_MS = 120_000;
+/** Longest essay answer, in characters (same unit as a textarea's maxLength). */
+export const MAKS_ESAI = 10_000;
 /** Events of the same class within this window count as one violation (e.g. beforeunload + reload). */
 export const DEDUPE_MS = 3_000;
 
@@ -14,6 +16,7 @@ export const JENIS_PELANGGARAN = [
   "blur",
   "keluar_fullscreen",
   "notifikasi",
+  "kamera_mati",
 ] as const;
 export type JenisPelanggaran = (typeof JENIS_PELANGGARAN)[number];
 
@@ -26,9 +29,13 @@ export const LABEL_PELANGGARAN: Record<JenisPelanggaran, string> = {
   blur: "Fokus hilang (notifikasi/pop-up)",
   keluar_fullscreen: "Keluar layar penuh",
   notifikasi: "Membuka panel notifikasi",
+  kamera_mati: "Kamera tidak menyala",
 };
 
 type A = { status: AttemptStatus; batasWaktu: Date };
+
+/** Admin "Buka sekarang": open from now for the exam's duration plus 30 minutes. One rule for the dialog and the server. */
+export const tutupSaatDibuka = (nowMs: number, durasiMenit: number) => new Date(nowMs + (durasiMenit + 30) * 60_000);
 
 export function hitungBatasWaktu(mulai: Date, durasiMenit: number, selesaiUjian: Date): Date {
   return new Date(Math.min(mulai.getTime() + durasiMenit * 60_000, selesaiUjian.getTime()));
@@ -37,6 +44,15 @@ export function hitungBatasWaktu(mulai: Date, durasiMenit: number, selesaiUjian:
 export function statusEfektif(a: A, now: Date): AttemptStatus {
   return a.status === "BERJALAN" && now.getTime() > a.batasWaktu.getTime() + GRACE_MS ? "SELESAI" : a.status;
 }
+
+/**
+ * statusEfektif as Prisma filters. A student who never comes back after time-up stays BERJALAN in the database
+ * until their next request, so every query about "still working" or "finished" must use these, not the raw status.
+ */
+export const whereBerjalan = (now: Date) => ({ status: "BERJALAN" as const, batasWaktu: { gte: new Date(now.getTime() - GRACE_MS) } });
+export const whereSelesai = (now: Date) => ({
+  OR: [{ status: "SELESAI" as const }, { status: "BERJALAN" as const, batasWaktu: { lt: new Date(now.getTime() - GRACE_MS) } }],
+});
 
 /** A locked attempt accepts saves only this long after the lock: answers queued just before leaving the page. */
 export const LOCK_SAVE_MS = 30_000;

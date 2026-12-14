@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { StudentQuestion } from "@/lib/exam-access";
 import { kumpulkan } from "@/lib/kumpulkan";
+import { MAKS_ESAI } from "@/lib/attempt";
 import Icon from "@/components/Icon";
 import { toast } from "@/lib/ui";
 import { useAutosave } from "./useAutosave";
+import { useKamera } from "./useKamera";
 import { useLockMode } from "./useLockMode";
 
 type Fase = "masuk" | "memuat" | "ujian" | "selesai" | "diputus" | "error";
@@ -47,6 +49,7 @@ export default function ExamClient(props: { examId: string; judul: string; duras
   const { answers, pending, ubah, flush, init } = useAutosave(examId, attemptKey, onRejected);
   const aktif = fase === "ujian";
   const { fullscreen, masukFullscreen } = useLockMode(examId, aktif, () => setTerkunci(true));
+  const kamera = useKamera(examId, fase === "masuk" || fase === "memuat" || aktif, aktif);
 
   const applyStatus = useCallback((d: { status?: string; terkunci?: boolean; sisaMs?: number }) => {
     if (d.status === "DIPUTUS") return setFase("diputus");
@@ -108,10 +111,15 @@ export default function ExamClient(props: { examId: string; judul: string; duras
     return () => (clearInterval(t), clearInterval(hb));
   }, [aktif, api, applyStatus]);
 
+  // answers are frozen while submitting, so nothing changes between the last save and "done"
+  const [beku, setBeku] = useState(false);
+
   // password: needed to submit early; the time-up auto-submit sends none
   const selesai = useCallback(async (password?: string) => {
     if (finishing.current) return;
     finishing.current = true;
+    setBeku(true);
+    const waktuHabis = password === undefined;
     try {
       const st = await kumpulkan(flush, async () => {
         const d = await post(`${api}/selesai`, { password });
@@ -129,6 +137,8 @@ export default function ExamClient(props: { examId: string; judul: string; duras
       setPesan("Gagal mengumpulkan: tidak ada sinyal. Coba lagi.");
     } finally {
       finishing.current = false;
+      // an early submit that failed (wrong password, no signal) lets the student keep working; time-up stays frozen
+      if (!waktuHabis) setBeku(false);
     }
   }, [api, flush]);
 
@@ -170,6 +180,7 @@ export default function ExamClient(props: { examId: string; judul: string; duras
     } catch {}
   };
   const jawab = (qid: string, patch: Parameters<typeof ubah>[1]) => {
+    if (beku) return;
     ubah(qid, patch);
     setFlash((n) => n + 1);
   };
@@ -241,6 +252,21 @@ export default function ExamClient(props: { examId: string; judul: string; duras
             <p className="mut" style={{ marginTop: 20 }}>Memuat soal…</p>
           ) : (
             <form action={mulai} style={{ textAlign: "left", marginTop: 18 }}>
+              <div className="cam-start">
+                {kamera.status === "nyala"
+                  ? <video ref={kamera.pasang} className="cam" autoPlay muted playsInline aria-label="Kamera depan" />
+                  : <span className="cam off"><Icon name="camera" /></span>}
+                <div>
+                  <b>Kamera depan</b>
+                  {kamera.status === "nyala" ? <p>Menyala. Wajah Anda tampil di pojok layar selama ujian dan tidak direkam.</p>
+                  : kamera.status === "minta" ? <p>Ketuk <b>Izinkan</b> saat browser meminta izin kamera.</p>
+                  : kamera.status === "ditolak" ? <p className="err">Izin kamera ditolak. Ketuk ikon di kiri alamat situs → <b>Izin</b> → <b>Kamera</b> → <b>Izinkan</b>, lalu ketuk Coba lagi.</p>
+                  : <p>Kamera tidak bisa dipakai di HP ini. Beri tahu pengawas; ujian tetap bisa dimulai.</p>}
+                  {(kamera.status === "ditolak" || kamera.status === "tidak_ada") && (
+                    <button type="button" className="btn light sm" onClick={() => void kamera.nyalakan()}><Icon name="refresh" size="sm" /> Coba lagi</button>
+                  )}
+                </div>
+              </div>
               <label className="l" htmlFor="pm">Password Masuk</label>
               <input id="pm" name="password" className="i" autoComplete="off" placeholder="Minta ke pengawas" required />
               <ul className="rules">
@@ -265,7 +291,8 @@ export default function ExamClient(props: { examId: string; judul: string; duras
                 </ul>
               </details>
               {pesan && <p className="err" role="alert">{pesan}</p>}
-              <button className="btn block" style={{ marginTop: 14 }}><Icon name="send" size="sm" /> Mulai ujian</button>
+              {/* a blocked camera must be allowed first; a phone without a working camera may still start */}
+              <button className="btn block" style={{ marginTop: 14 }} disabled={kamera.status === "ditolak"}><Icon name="send" size="sm" /> Mulai ujian</button>
             </form>
           )}
         </div>
@@ -302,6 +329,14 @@ export default function ExamClient(props: { examId: string; judul: string; duras
 
       {!fullscreen && <button className="fsbar" onClick={masukFullscreen}><Icon name="max" size="sm" /> Kembali ke layar penuh</button>}
 
+      {kamera.status === "nyala" ? (
+        <video ref={kamera.pasang} className="cam cam-pip" autoPlay muted playsInline aria-label="Kamera depan" />
+      ) : kamera.status !== "minta" && (
+        <button className="cam cam-pip off" onClick={() => void kamera.nyalakan()} aria-label="Kamera mati, ketuk untuk menyalakan">
+          <Icon name="camera" /><span>Kamera mati</span>
+        </button>
+      )}
+
       {q && !terkunci && (
         <div className="ex-body" style={{ ["--qfs" as string]: `${fs}px` }}>
           <div className="q-label"><span className="q-num">{idx + 1}</span>Soal {idx + 1} dari {questions.length}{a?.ragu && <span className="pill p-amber">Ragu-ragu</span>}</div>
@@ -311,7 +346,7 @@ export default function ExamClient(props: { examId: string; judul: string; duras
               {q.options.map((o) => {
                 const on = a?.pilihan === o.huruf;
                 return (
-                  <button key={o.huruf} className={`opt ${on ? "on" : ""}`} role="radio" aria-checked={on} onClick={() => jawab(q.id, { pilihan: o.huruf, ragu: a?.ragu ?? false })}>
+                  <button key={o.huruf} className={`opt ${on ? "on" : ""}`} role="radio" aria-checked={on} disabled={beku} onClick={() => jawab(q.id, { pilihan: o.huruf, ragu: a?.ragu ?? false })}>
                     <span className="h">{o.huruf}</span>
                     <span className="soal" dangerouslySetInnerHTML={{ __html: o.html }} />
                   </button>
@@ -322,7 +357,11 @@ export default function ExamClient(props: { examId: string; judul: string; duras
             <>
               <label className="l" htmlFor="teks" style={{ marginTop: 16 }}>Jawaban Anda</label>
               <textarea id="teks" className="i" placeholder="Tulis jawaban di sini…" style={{ minHeight: 200, userSelect: "text", WebkitUserSelect: "text" }}
-                value={a?.teks ?? ""} onChange={(e) => ubah(q.id, { teks: e.target.value, ragu: a?.ragu ?? false })} />
+                maxLength={MAKS_ESAI} readOnly={beku} aria-describedby="sisa-karakter"
+                value={a?.teks ?? ""} onChange={(e) => jawab(q.id, { teks: e.target.value, ragu: a?.ragu ?? false })} />
+              <p id="sisa-karakter" className={`mut ${(a?.teks?.length ?? 0) > MAKS_ESAI * 0.9 ? "err" : ""}`} style={{ margin: "6px 0 0", fontSize: 13, textAlign: "right" }}>
+                {(a?.teks?.length ?? 0).toLocaleString("id-ID")} / {MAKS_ESAI.toLocaleString("id-ID")} karakter
+              </p>
             </>
           )}
           <p className="swipe-hint">Geser layar ke kiri/kanan untuk pindah soal</p>

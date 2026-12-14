@@ -1,6 +1,7 @@
 import prisma from "@/lib/db";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { json, readJson, siswaApi } from "@/lib/exam-access";
+import { catatPelanggaran } from "@/lib/violations";
 
 /** Idempotent: finishing twice is fine. Submitting early needs the Password Keluar; time-up auto-submit does not. */
 export async function POST(req: Request, { params }: { params: Promise<{ examId: string }> }) {
@@ -16,7 +17,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ examId:
       return json({ error: "Terlalu banyak percobaan. Tunggu beberapa menit." }, 429);
     const { password } = await readJson<{ password: string }>(req);
     // always the current password, so an admin change mid-session applies immediately
-    if (!exam.passwordKeluar || password !== exam.passwordKeluar) return json({ error: "Password Keluar salah" });
+    if (!exam.passwordKeluar || password !== exam.passwordKeluar) {
+      await catatPelanggaran(attempt, "password_salah"); // logged like buka-kunci: every wrong Password Keluar is noted
+      return json({ error: "Password Keluar salah, tercatat sebagai catatan" });
+    }
   }
   if (attempt.status === "BERJALAN")
     await prisma.attempt.update({ where: { id: attempt.id }, data: { status: "SELESAI", selesaiPada: new Date(), terkunci: false } });

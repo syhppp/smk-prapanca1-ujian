@@ -6,6 +6,7 @@ import type { ExamType } from "@prisma/client";
 import prisma from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { examLocked, requireExamOwner } from "@/lib/guru";
+import { whereBerjalan } from "@/lib/attempt";
 
 export type FormResult = { ok: boolean; pesan: string } | null;
 
@@ -46,7 +47,7 @@ export async function simpanUjian(_p: FormResult, form: FormData): Promise<FormR
 /** Hapus ujian yang tak terpakai dari daftar, termasuk yang sudah punya hasil. Ditolak bila masih ada siswa yang mengerjakan. */
 export async function hapusUjianPermanen(id: string): Promise<{ ok: boolean; pesan?: string }> {
   await requireExamOwner(id);
-  const aktif = await prisma.attempt.count({ where: { examId: id, status: "BERJALAN" } });
+  const aktif = await prisma.attempt.count({ where: { examId: id, ...whereBerjalan(new Date()) } });
   if (aktif > 0) return { ok: false, pesan: `${aktif} siswa masih mengerjakan. Tutup ujian dulu.` };
   await prisma.exam.delete({ where: { id } });
   revalidatePath("/guru");

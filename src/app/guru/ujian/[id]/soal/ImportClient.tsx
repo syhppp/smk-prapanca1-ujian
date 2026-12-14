@@ -9,6 +9,7 @@ import { simpanSoalChunk } from "./actions";
 
 const MAX_W = 800;
 const CHUNK_BYTES = 800_000;
+type Impor = { id: string; chunks: ParsedQuestion[][]; dari: number };
 
 /** Downscale an image to MAX_W px wide JPEG so exam pages stay light on mobile data. */
 async function shrink(dataUrl: string): Promise<string> {
@@ -50,9 +51,10 @@ export default function ImportClient({ examId, locked }: { examId: string; locke
   const [msg, setMsg] = useState("");
   const [mode, setMode] = useState<"ganti" | "tambah">("ganti");
   const [busy, setBusy] = useState(false);
+  const [lanjut, setLanjut] = useState<Impor | null>(null);
 
   async function onFile(file: File | undefined) {
-    setQs(null); setWarn(""); setMsg("");
+    setQs(null); setWarn(""); setMsg(""); setLanjut(null);
     if (!file) return;
     setBusy(true);
     try {
@@ -70,26 +72,35 @@ export default function ImportClient({ examId, locked }: { examId: string; locke
     }
   }
 
-  async function simpan() {
+  /** Continue an interrupted import from the failed chunk with the same id (the server skips chunks it already has). */
+  async function simpan(job: Impor | null) {
     if (!qs) return;
     setBusy(true); setMsg("");
-    // send in chunks so each request stays well under the hosting body limit
-    const chunks: ParsedQuestion[][] = [];
-    let cur: ParsedQuestion[] = [];
-    let size = 0;
-    for (const q of qs) {
-      const s = JSON.stringify(q).length;
-      if (cur.length && size + s > CHUNK_BYTES) { chunks.push(cur); cur = []; size = 0; }
-      cur.push(q); size += s;
+    if (!job) {
+      // send in chunks so each request stays well under the hosting body limit
+      const chunks: ParsedQuestion[][] = [];
+      let cur: ParsedQuestion[] = [];
+      let size = 0;
+      for (const q of qs) {
+        const s = JSON.stringify(q).length;
+        if (cur.length && size + s > CHUNK_BYTES) { chunks.push(cur); cur = []; size = 0; }
+        cur.push(q); size += s;
+      }
+      if (cur.length) chunks.push(cur);
+      job = { id: crypto.randomUUID(), chunks, dari: 0 };
     }
-    if (cur.length) chunks.push(cur);
-    for (let i = 0; i < chunks.length; i++) {
-      const r = await simpanSoalChunk(examId, mode, i === 0, chunks[i]).catch(() => ({
-        ok: false,
-        pesan: `Gagal menyimpan (bagian ${i + 1} dari ${chunks.length}). Periksa sinyal, lalu impor ulang dengan pilihan "Ganti semua soal".`,
-      }));
-      if (!r.ok) { setMsg(r.pesan); setBusy(false); router.refresh(); return; }
+    for (let i = job.dari; i < job.chunks.length; i++) {
+      const r = await simpanSoalChunk(examId, mode, i === 0, job.chunks[i], `${job.id}:${i}`).catch(() => null);
+      if (!r?.ok) {
+        setLanjut({ ...job, dari: i });
+        setMsg(r?.pesan ?? (
+          `Bagian ${i + 1} dari ${job.chunks.length} belum terkirim${i ? `; ${i} bagian pertama sudah tersimpan` : ""}. ` +
+          "Periksa sinyal lalu tekan Lanjutkan. Bagian yang sudah tersimpan tidak akan terduplikasi. Jangan pilih file lagi dan jangan tutup halaman ini."
+        ));
+        setBusy(false); router.refresh(); return;
+      }
     }
+    setLanjut(null);
     setMsg(`${qs.length} soal tersimpan`);
     setQs(null); setBusy(false);
     router.refresh();
@@ -142,11 +153,16 @@ export default function ImportClient({ examId, locked }: { examId: string; locke
               ))}
             </div>
             <div className="row" style={{ marginTop: 14 }}>
-              <label className="check"><input type="radio" checked={mode === "ganti"} onChange={() => setMode("ganti")} /> Ganti semua soal</label>
-              <label className="check"><input type="radio" checked={mode === "tambah"} onChange={() => setMode("tambah")} /> Tambahkan</label>
+              {/* the mode cannot change halfway: the rest of an interrupted import must land the same way */}
+              <label className="check"><input type="radio" checked={mode === "ganti"} disabled={!!lanjut} onChange={() => setMode("ganti")} /> Ganti semua soal</label>
+              <label className="check"><input type="radio" checked={mode === "tambah"} disabled={!!lanjut} onChange={() => setMode("tambah")} /> Tambahkan</label>
               <span className="spacer" />
-              <button className="btn ghost" disabled={busy} onClick={() => setQs(null)}>Batal</button>
-              <button className="btn" disabled={busy || errCount > 0 || qs.length === 0} onClick={simpan}><Icon name="check" size="sm" /> Simpan soal</button>
+              <button className="btn ghost" disabled={busy || !!lanjut} onClick={() => setQs(null)}>Batal</button>
+              {lanjut ? (
+                <button className="btn" disabled={busy} onClick={() => simpan(lanjut)}><Icon name="refresh" size="sm" /> Lanjutkan (bagian {lanjut.dari + 1} dari {lanjut.chunks.length})</button>
+              ) : (
+                <button className="btn" disabled={busy || errCount > 0 || qs.length === 0} onClick={() => simpan(null)}><Icon name="check" size="sm" /> Simpan soal</button>
+              )}
             </div>
           </>
         )}

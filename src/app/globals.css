@@ -742,3 +742,12 @@
   /* six admin menu items + brand + profile do not fit a 1366px laptop: drop the name text there (avatar stays) and tighten items */
   @media (min-width: 1200px) { .shell .topbar { width: min(1280px, calc(100% - 56px)); } }
   @media (max-width: 1339px) { .shell .who .meta { display: none; } .menu a { padding: 0 12px; gap: 6px; } }
+
+  /* ===== front camera: shown only on the student's own screen (deterrent, nothing uploaded) ===== */
+  .cam { width: 72px; height: 96px; flex: none; border: var(--bru); border-radius: 14px; object-fit: cover; background: #1b1830; transform: scaleX(-1); }
+  .cam.off { display: grid; place-items: center; align-content: center; gap: 2px; color: #fff; transform: none; padding: 4px; font: 600 10px/1.2 inherit; text-align: center; }
+  .cam-start { display: flex; gap: 12px; align-items: center; padding: 12px; margin-bottom: 14px; border: var(--bru); border-radius: 18px; background: var(--c-sky); box-shadow: var(--hard-sm); }
+  .cam-start p { margin: 2px 0 6px; font-size: 14px; line-height: 1.4; }
+  /* above the bottom nav, below sheets/modals/lock screen */
+  .cam-pip { position: fixed; z-index: 5; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); box-shadow: var(--hard-sm); }
+  button.cam-pip { cursor: pointer; }
