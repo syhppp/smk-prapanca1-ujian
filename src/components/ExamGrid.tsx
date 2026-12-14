@@ -8,7 +8,6 @@ import LocalTime from "@/components/LocalTime";
 import { ask, toast } from "@/lib/ui";
 import type { ExamCard } from "@/lib/pantau";
 import { bukaUjian, tutupUjian } from "@/app/admin/ujian/[id]/actions";
-import { tutupSaatDibuka } from "@/lib/attempt";
 import { hapusUjianPermanen } from "@/app/guru/ujian/actions";
 
 type Status = "buka" | "jadwal" | "tutup";
@@ -41,14 +40,13 @@ export default function ExamGrid({ exams, admin }: { exams: ExamCard[]; admin: b
     router.refresh();
   }
   async function buka(e: ExamCard) {
-    // same rule as the server (bukaUjian); the school is in WIB whatever the device clock zone is
-    const tutupJam = tutupSaatDibuka(Date.now(), e.durasiMenit).toLocaleString("id-ID", {
-      weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
-    });
-    if (!(await ask("Buka ujian sekarang?", `Siswa ${e.kelas.join(", ")} bisa langsung masuk dengan Password Masuk sampai ${tutupJam} WIB (durasi ${e.durasiMenit} menit + 30 menit). Jadwal lama diganti.`, "Buka ujian"))) return;
+    // the close time is set by the server when the admin confirms, so the dialog gives the length and the toast the time
+    if (!(await ask("Buka ujian sekarang?", `Siswa ${e.kelas.join(", ")} bisa langsung masuk dengan Password Masuk. Ujian ditutup ${e.durasiMenit + 30} menit setelah Anda menekan Buka ujian (durasi ${e.durasiMenit} menit + 30 menit). Jadwal lama diganti.`, "Buka ujian"))) return;
     const r = await bukaUjian(e.id);
-    if (!r.ok) return toast(r.pesan ?? "Gagal membuka ujian", "err");
-    toast("Ujian dibuka");
+    if (!r.ok || !r.selesai) return toast(r.pesan ?? "Gagal membuka ujian", "err");
+    // the school is in WIB whatever the device clock zone is
+    const jam = new Date(r.selesai).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+    toast(`Ujian dibuka sampai ${jam} WIB`);
     router.refresh();
   }
   async function hapus(e: ExamCard) {

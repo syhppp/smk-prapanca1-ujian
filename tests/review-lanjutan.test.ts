@@ -2,9 +2,17 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { GRACE_MS, statusEfektif, tutupSaatDibuka, whereBerjalan, whereSelesai } from "@/lib/attempt";
 import type { ParsedQuestion } from "@/lib/import/parse";
 
-// ---- in-memory database for simpanSoalChunk: a transaction rolls back when its callback throws ----
-const db = vi.hoisted(() => ({ soal: [] as { examId: string; urutan: number }[], kunci: new Set<string>() }));
+// ---- in-memory database for the import actions: a transaction rolls back when its callback throws ----
+type Baris = { examId: string; id?: string; urutan?: number };
+const db = vi.hoisted(() => ({ soal: [] as Baris[], gambar: [] as Baris[], kunci: new Set<string>() }));
 vi.mock("@/lib/db", () => {
+  const gambar = {
+    createMany: async ({ data }: { data: Baris[] }) => void db.gambar.push(...data.map(({ id, examId }) => ({ id, examId }))),
+    deleteMany: async ({ where }: { where: { examId: string; id: { notIn: string[] } } }) =>
+      void (db.gambar = db.gambar.filter((g) => g.examId !== where.examId || where.id.notIn.includes(g.id!))),
+    count: async ({ where }: { where: { examId: string; id: { in: string[] } } }) =>
+      db.gambar.filter((g) => g.examId === where.examId && where.id.in.includes(g.id!)).length,
+  };
   const tx = {
     rateLimit: {
       create: async ({ data }: { data: { key: string } }) => {
@@ -15,16 +23,16 @@ vi.mock("@/lib/db", () => {
     question: {
       deleteMany: async ({ where }: { where: { examId: string } }) => void (db.soal = db.soal.filter((q) => q.examId !== where.examId)),
       aggregate: async ({ where }: { where: { examId: string } }) => ({
-        _max: { urutan: Math.max(0, ...db.soal.filter((q) => q.examId === where.examId).map((q) => q.urutan)) || null },
+        _max: { urutan: Math.max(0, ...db.soal.filter((q) => q.examId === where.examId).map((q) => q.urutan!)) || null },
       }),
-      createMany: async ({ data }: { data: { examId: string; urutan: number }[] }) => void db.soal.push(...data),
+      createMany: async ({ data }: { data: Baris[] }) => void db.soal.push(...data),
     },
-    gambar: { deleteMany: async () => {}, createMany: async () => {} },
+    gambar,
   };
   return {
     default: {
       $transaction: async (fn: (t: typeof tx) => Promise<void>) => {
-        const snap = { soal: [...db.soal], kunci: new Set(db.kunci) };
+        const snap = { soal: [...db.soal], gambar: [...db.gambar], kunci: new Set(db.kunci) };
         try {
           await fn(tx);
         } catch (e) {
@@ -32,6 +40,7 @@ vi.mock("@/lib/db", () => {
           throw e;
         }
       },
+      gambar,
       rateLimit: { findUnique: async ({ where }: { where: { key: string } }) => (db.kunci.has(where.key) ? { key: where.key } : null) },
     },
   };
@@ -39,38 +48,50 @@ vi.mock("@/lib/db", () => {
 vi.mock("@/lib/guru", () => ({ requireExamOwner: async () => ({}), examLocked: async () => false }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-const esai = (n: number): ParsedQuestion[] =>
-  Array.from({ length: n }, (_, i) => ({ nomor: i + 1, jenis: "ESAI", html: `<p>Soal ${i + 1}</p>`, options: [], kunci: null, errors: [] }) as ParsedQuestion);
+const PNG = (n: number) => `data:image/png;base64,iVBORw0KGgo${"A".repeat(n)}=`;
+const esai = (n: number, gambar: string[] = []): ParsedQuestion[] =>
+  Array.from({ length: n }, (_, i) =>
+    ({ nomor: i + 1, jenis: "ESAI", html: `<p>Soal ${i + 1}${gambar[i] ? `<img src="/api/gambar/${gambar[i]}" />` : ""}</p>`, options: [], kunci: null, errors: [] }) as ParsedQuestion);
 
 beforeEach(() => {
   db.soal = Array.from({ length: 10 }, (_, i) => ({ examId: "e", urutan: i + 1 }));
+  db.gambar = [{ id: "gambar-lama", examId: "e" }, { id: "gambar-lain", examId: "x" }];
   db.kunci = new Set();
 });
 
-test("impor tambah yang terputus lalu dilanjutkan: 10 soal lama + 5 baru = tepat 15", async () => {
-  const { simpanSoalChunk } = await import("@/app/guru/ujian/[id]/soal/actions");
-  const id = "impor-uji-1";
-  expect((await simpanSoalChunk("e", "tambah", true, esai(3), `${id}:0`)).ok).toBe(true);
-  // bagian 2 tersimpan di server, tetapi balasannya hilang di jalan; guru menekan Lanjutkan
-  await simpanSoalChunk("e", "tambah", false, esai(2), `${id}:1`);
-  expect((await simpanSoalChunk("e", "tambah", false, esai(2), `${id}:1`)).ok).toBe(true);
-  // bahkan bagian pertama yang terkirim ulang tidak menggandakan apa pun, dan soal lama tetap ada
-  await simpanSoalChunk("e", "tambah", true, esai(3), `${id}:0`);
+test("impor tambah: gambar dua kiriman, soal sekali terbit; kiriman ulang tidak menggandakan → tepat 15", async () => {
+  const { unggahGambarImpor, terbitkanSoal } = await import("@/app/guru/ujian/[id]/soal/actions");
+  const a = await unggahGambarImpor("e", [PNG(1), PNG(2), PNG(3)]);
+  const b = await unggahGambarImpor("e", [PNG(4), PNG(5)]);
+  expect(db.soal).toHaveLength(10); // gambar saja belum mengubah soal
+  const items = esai(5, [...a.ids!, ...b.ids!]);
+  expect((await terbitkanSoal("e", "tambah", items, "impor-uji-1")).ok).toBe(true);
+  // balasan hilang di jalan, guru menekan Lanjutkan: kiriman yang sama tidak menambah soal lagi
+  expect((await terbitkanSoal("e", "tambah", items, "impor-uji-1")).ok).toBe(true);
   expect(db.soal).toHaveLength(15);
   expect(db.soal.map((q) => q.urutan)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
 });
 
-test("bagian pertama mode ganti yang terkirim ulang tidak menghapus bagian kedua", async () => {
-  const { simpanSoalChunk } = await import("@/app/guru/ujian/[id]/soal/actions");
-  await simpanSoalChunk("e", "ganti", true, esai(3), "impor-uji-2:0");
-  await simpanSoalChunk("e", "ganti", false, esai(2), "impor-uji-2:1");
-  await simpanSoalChunk("e", "ganti", true, esai(3), "impor-uji-2:0");
+test("impor ganti: soal lama utuh sampai terbit, lalu tepat 5 soal baru dan gambar lama dibersihkan", async () => {
+  const { unggahGambarImpor, terbitkanSoal } = await import("@/app/guru/ujian/[id]/soal/actions");
+  const g = await unggahGambarImpor("e", [PNG(1)]);
+  expect(db.soal).toHaveLength(10);
+  expect((await terbitkanSoal("e", "ganti", esai(5, g.ids), "impor-uji-2")).ok).toBe(true);
   expect(db.soal).toHaveLength(5);
+  expect(db.gambar.map((x) => x.id).sort()).toEqual([g.ids![0], "gambar-lain"].sort());
 });
 
-test("kunci impor yang tidak sah ditolak tanpa menyentuh soal", async () => {
-  const { simpanSoalChunk } = await import("@/app/guru/ujian/[id]/soal/actions");
-  expect((await simpanSoalChunk("e", "ganti", true, esai(1), "x")).ok).toBe(false);
+test("soal yang memakai gambar ujian lain ditolak tanpa menyentuh soal", async () => {
+  const { terbitkanSoal } = await import("@/app/guru/ujian/[id]/soal/actions");
+  expect((await terbitkanSoal("e", "ganti", esai(1, ["gambar-lain"]), "impor-uji-3")).ok).toBe(false);
+  expect(db.soal).toHaveLength(10);
+});
+
+test("kunci impor, mode, atau gambar yang tidak sah ditolak", async () => {
+  const { unggahGambarImpor, terbitkanSoal } = await import("@/app/guru/ujian/[id]/soal/actions");
+  expect((await terbitkanSoal("e", "ganti", esai(1), "x")).ok).toBe(false);
+  expect((await terbitkanSoal("e", "hapus" as "ganti", esai(1), "impor-uji-4")).ok).toBe(false);
+  expect((await unggahGambarImpor("e", ["data:text/html;base64,PHA+"])).ok).toBe(false);
   expect(db.soal).toHaveLength(10);
 });
 

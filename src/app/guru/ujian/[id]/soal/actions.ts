@@ -11,16 +11,39 @@ import { randomUUID } from "node:crypto";
 const LOCKED = "Soal tidak bisa diubah karena ujian sudah dikerjakan siswa";
 const LETTERS = "ABCDE";
 
-export async function simpanSoalChunk(
+const IMPOR_TIDAK_SAH = "Data impor tidak valid. Muat ulang halaman lalu impor lagi.";
+
+/**
+ * Import step 1: store the embedded images (in batches under the body limit).
+ * Students cannot see them until terbitkanSoal references them; unused ones are removed by the next "ganti" import.
+ */
+export async function unggahGambarImpor(examId: string, dataUrls: string[]): Promise<{ ok: boolean; pesan: string; ids?: string[] }> {
+  await requireExamOwner(examId);
+  if (!Array.isArray(dataUrls) || dataUrls.length === 0 || dataUrls.length > 200) return { ok: false, pesan: IMPOR_TIDAK_SAH };
+  if (await examLocked(examId)) return { ok: false, pesan: LOCKED };
+  const data = [];
+  for (const u of dataUrls) {
+    const m = /^data:(image\/[a-z+.-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(String(u));
+    if (!m) return { ok: false, pesan: "Ada gambar yang tidak bisa dibaca. Simpan ulang gambar itu di Word lalu impor lagi." };
+    data.push({ id: randomUUID(), examId, mime: m[1], data: Buffer.from(m[2], "base64") });
+  }
+  await prisma.gambar.createMany({ data });
+  return { ok: true, pesan: "", ids: data.map((g) => g.id) };
+}
+
+/**
+ * Import step 2: publish every question of the file in one transaction, so students see either the old set or the
+ * complete new one. `kunciImpor` (one per import) turns a resend after a lost answer into a no-op instead of a second copy.
+ */
+export async function terbitkanSoal(
   examId: string,
   mode: "ganti" | "tambah",
-  first: boolean,
   items: ParsedQuestion[],
-  /** `<import uuid>:<chunk index>`: a chunk resent after a lost answer is skipped instead of added twice. */
   kunciImpor: string,
 ): Promise<{ ok: boolean; pesan: string }> {
   await requireExamOwner(examId);
-  if (!/^[\w-]{8,64}:\d{1,4}$/.test(String(kunciImpor))) return { ok: false, pesan: "Data impor tidak valid. Muat ulang halaman lalu impor lagi." };
+  if ((mode !== "ganti" && mode !== "tambah") || !Array.isArray(items) || !/^[\w-]{8,64}$/.test(String(kunciImpor)))
+    return { ok: false, pesan: IMPOR_TIDAK_SAH };
   if (await examLocked(examId)) return { ok: false, pesan: LOCKED };
   for (const q of items) {
     const okPG =
@@ -32,9 +55,12 @@ export async function simpanSoalChunk(
     if (!(okPG || (q.jenis === "ESAI" && q.options.length === 0)) || q.errors.length)
       return { ok: false, pesan: `Soal nomor ${q.nomor} tidak valid` };
   }
-  const gambar: { id: string; mime: string; base64: string }[] = [];
+  const dipakai = new Set<string>(); // images from step 1 that these questions use
+  const gambar: { id: string; mime: string; base64: string }[] = []; // data: images still inline
   const clean = (html: string) => {
-    const r = extractDataImages(sanitizeHtml(html), randomUUID);
+    const bersih = sanitizeHtml(html);
+    for (const m of bersih.matchAll(/src="\/api\/gambar\/([\w-]+)"/g)) dipakai.add(m[1]);
+    const r = extractDataImages(bersih, randomUUID);
     gambar.push(...r.images);
     return r.html;
   };
@@ -44,15 +70,17 @@ export async function simpanSoalChunk(
     options: q.jenis === "PG" ? q.options.map((o) => ({ huruf: o.huruf, html: clean(o.html) })) : undefined,
     kunci: q.jenis === "PG" ? q.kunci : null,
   }));
-  // the marker is written in the same transaction as the questions, so "marker exists" means "chunk applied"
+  // only this exam's images: otherwise a "ganti" import of the other exam would break these questions
+  if ((await prisma.gambar.count({ where: { examId, id: { in: [...dipakai] } } })) !== dipakai.size) return { ok: false, pesan: IMPOR_TIDAK_SAH };
+  // the marker is written in the same transaction as the questions, so "marker exists" means "import published"
   // (stored in the generic expiring-key table; nothing else reads impor: keys)
   const penanda = `impor:${examId}:${kunciImpor}`;
   try {
     await prisma.$transaction(async (tx) => {
       await tx.rateLimit.create({ data: { key: penanda, count: 1, resetAt: new Date(Date.now() + 24 * 3600_000) } });
-      if (first && mode === "ganti") {
+      if (mode === "ganti") {
         await tx.question.deleteMany({ where: { examId } });
-        await tx.gambar.deleteMany({ where: { examId } });
+        await tx.gambar.deleteMany({ where: { examId, id: { notIn: [...dipakai] } } });
       }
       const max = await tx.question.aggregate({ where: { examId }, _max: { urutan: true } });
       let urutan = max._max.urutan ?? 0;
@@ -60,9 +88,8 @@ export async function simpanSoalChunk(
       await tx.question.createMany({ data: rows.map((r) => ({ ...r, examId, urutan: ++urutan })) });
     });
   } catch (e) {
-    // duplicate marker = this chunk was applied by an earlier request whose answer was lost
+    // duplicate marker = an earlier request already published this import and its answer was lost
     if ((e as { code?: string }).code !== "P2002" || !(await prisma.rateLimit.findUnique({ where: { key: penanda } }))) throw e;
-    return { ok: true, pesan: "Bagian ini sudah tersimpan sebelumnya" };
   }
   revalidatePath(`/guru/ujian/${examId}/soal`);
   return { ok: true, pesan: `${items.length} soal tersimpan` };

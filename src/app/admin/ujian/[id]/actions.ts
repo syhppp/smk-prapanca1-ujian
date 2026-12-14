@@ -44,19 +44,20 @@ export async function tutupUjian(examId: string): Promise<void> {
  * Open now for the exam's duration plus 30 minutes. Only offered for an exam that is not open, so a later scheduled
  * end (e.g. tomorrow's slot) is replaced: keeping it left the exam open until then, unlike what the dialog said.
  */
-export async function bukaUjian(examId: string): Promise<{ ok: boolean; pesan?: string }> {
+export async function bukaUjian(examId: string): Promise<{ ok: boolean; pesan?: string; selesai?: string }> {
   await requireRole("ADMIN");
   const exam = await prisma.exam.findUnique({ where: { id: examId }, include: { _count: { select: { questions: true } } } });
   if (!exam) return { ok: false, pesan: "Ujian tidak ditemukan" };
   if (!exam._count.questions) return { ok: false, pesan: "Ujian belum punya soal" };
   if (!exam.passwordMasuk || !exam.passwordKeluar) return { ok: false, pesan: "Atur Password Masuk & Keluar dulu" };
   const now = Date.now();
+  const selesai = tutupSaatDibuka(now, exam.durasiMenit);
   await prisma.exam.update({
     where: { id: examId },
-    data: { mulai: new Date(Math.min(exam.mulai.getTime(), now)), selesai: tutupSaatDibuka(now, exam.durasiMenit) },
+    data: { mulai: new Date(Math.min(exam.mulai.getTime(), now)), selesai },
   });
   revalidatePath("/admin", "layout");
-  return { ok: true };
+  return { ok: true, selesai: selesai.toISOString() };
 }
 
 /** Deletes the attempt and its answers; violations stay as history. The student restarts with full time. */

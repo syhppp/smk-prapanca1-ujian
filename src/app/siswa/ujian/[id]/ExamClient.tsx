@@ -117,6 +117,9 @@ export default function ExamClient(props: { examId: string; judul: string; duras
   // password: needed to submit early; the time-up auto-submit sends none
   const selesai = useCallback(async (password?: string) => {
     if (finishing.current) return;
+    const panjang = questions.flatMap((x, i) => ((answers[x.id]?.teks?.length ?? 0) > MAKS_ESAI ? [i + 1] : []));
+    if (password !== undefined && panjang.length)
+      return setPesan(`Jawaban soal nomor ${panjang.join(", ")} lebih dari ${MAKS_ESAI.toLocaleString("id-ID")} karakter dan belum tersimpan. Persingkat dulu, lalu kumpulkan.`);
     finishing.current = true;
     setBeku(true);
     const waktuHabis = password === undefined;
@@ -140,7 +143,7 @@ export default function ExamClient(props: { examId: string; judul: string; duras
       // an early submit that failed (wrong password, no signal) lets the student keep working; time-up stays frozen
       if (!waktuHabis) setBeku(false);
     }
-  }, [api, flush]);
+  }, [api, flush, questions, answers]);
 
   const sisa = deadline - now;
   useEffect(() => {
@@ -222,6 +225,25 @@ export default function ExamClient(props: { examId: string; judul: string; duras
 
   // ---------- screens ----------
   if (fase === "selesai" || fase === "diputus" || fase === "error") {
+    // the server closed the attempt while some answers were still only on this phone: say so instead of "saved"
+    const tertinggal = questions.flatMap((x, i) => (answers[x.id]?.dirty ? [{ no: i + 1, a: answers[x.id] }] : []));
+    if (fase === "selesai" && tertinggal.length)
+      return (
+        <div className="done">
+          <div className="lock-ic"><Icon name="alert" size="lg" /></div>
+          <h1>Waktu ujian sudah berakhir</h1>
+          <p className="sub" style={{ margin: "8px 0 12px" }}>
+            {tertinggal.length} jawaban belum sempat terkirim ke server, jadi belum ikut dinilai. Jawaban itu masih ada di HP ini.
+            Jangan hapus data browser. Tunjukkan layar ini ke pengawas.
+          </p>
+          <ul className="card" style={{ textAlign: "left", margin: "0 0 24px", paddingLeft: 32 }}>
+            {tertinggal.map(({ no, a }) => (
+              <li key={no}>Soal {no}: {a.pilihan ? `pilihan ${a.pilihan}` : a.teks ? `esai, ${a.teks.length.toLocaleString("id-ID")} karakter` : "dikosongkan"}{a.ragu ? " (ragu-ragu)" : ""}</li>
+            ))}
+          </ul>
+          <Link href="/siswa" className="btn light"><Icon name="left" size="sm" /> Kembali ke daftar ujian</Link>
+        </div>
+      );
     const [judul, isi] =
       fase === "selesai" ? ["Jawaban sudah dikumpulkan", "Terima kasih. Jawaban Anda tersimpan dan tidak bisa diubah lagi."]
       : fase === "diputus" ? ["Akses Anda diputus", "Silakan hubungi pengawas ujian."]
@@ -360,6 +382,7 @@ export default function ExamClient(props: { examId: string; judul: string; duras
                 maxLength={MAKS_ESAI} readOnly={beku} aria-describedby="sisa-karakter"
                 value={a?.teks ?? ""} onChange={(e) => jawab(q.id, { teks: e.target.value, ragu: a?.ragu ?? false })} />
               <p id="sisa-karakter" className={`mut ${(a?.teks?.length ?? 0) > MAKS_ESAI * 0.9 ? "err" : ""}`} style={{ margin: "6px 0 0", fontSize: 13, textAlign: "right" }}>
+                {(a?.teks?.length ?? 0) > MAKS_ESAI && "Terlalu panjang, belum tersimpan. Persingkat jawaban ini. "}
                 {(a?.teks?.length ?? 0).toLocaleString("id-ID")} / {MAKS_ESAI.toLocaleString("id-ID")} karakter
               </p>
             </>

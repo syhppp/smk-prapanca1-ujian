@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MAKS_ESAI } from "@/lib/attempt";
 
 export type Jawaban = { pilihan?: string | null; teks?: string | null; ragu: boolean };
 type Stored = Record<string, Jawaban & { dirty?: boolean }>;
@@ -47,8 +48,10 @@ export function useAutosave(examId: string, attemptKey: string | null, onRejecte
     try {
       // a few rounds: each one sends what changed during the previous request
       for (let round = 0; round < 5; round++) {
-        const dirty = Object.entries(ref.current).filter(([, a]) => a.dirty);
-        if (dirty.length === 0) return true;
+        // an essay over the limit (a draft from before the limit existed) stays local until shortened, so the server
+        // does not reject the whole batch and hold back every other answer
+        const dirty = Object.entries(ref.current).filter(([, a]) => a.dirty && (a.teks?.length ?? 0) <= MAKS_ESAI);
+        if (dirty.length === 0) break;
         const sent = dirty.map(([questionId, a]) => ({ questionId, pilihan: a.pilihan ?? null, teks: a.teks ?? null, ragu: a.ragu }));
         const res = await fetch(`/api/ujian/${examId}/jawab`, {
           method: "POST",

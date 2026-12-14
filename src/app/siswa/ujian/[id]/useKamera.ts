@@ -55,13 +55,33 @@ export function useKamera(examId: string, perlu: boolean, aktif: boolean) {
     return matikan;
   }, [perlu, nyalakan, matikan]);
 
+  // one note per "camera off" period; it counts as sent only once the server answered, otherwise it is retried
+  // when the signal returns and every 30 s
   const tercatat = useRef(false);
+  const perluCatat = aktif && status !== "nyala" && status !== "minta";
   useEffect(() => {
     if (status === "nyala") tercatat.current = false; // a later stop is logged again
-    if (!aktif || status === "nyala" || status === "minta" || tercatat.current) return;
-    tercatat.current = true;
-    void fetch(`/api/ujian/${examId}/pelanggaran`, { method: "POST", body: JSON.stringify({ jenis: "kamera_mati" }), keepalive: true }).catch(() => {});
-  }, [aktif, status, examId]);
+  }, [status]);
+  useEffect(() => {
+    if (!perluCatat) return;
+    let sedang = false;
+    const kirim = async () => {
+      if (tercatat.current || sedang) return;
+      sedang = true;
+      try {
+        const r = await fetch(`/api/ujian/${examId}/pelanggaran`, { method: "POST", body: JSON.stringify({ jenis: "kamera_mati" }), keepalive: true });
+        if (r.ok) tercatat.current = true;
+      } catch {
+        // offline: the next "online" event or tick tries again
+      } finally {
+        sedang = false;
+      }
+    };
+    void kirim();
+    window.addEventListener("online", kirim);
+    const iv = setInterval(kirim, 30_000);
+    return () => (window.removeEventListener("online", kirim), clearInterval(iv));
+  }, [perluCatat, examId]);
 
   /** Ref callback for every <video> that shows the preview. */
   const pasang = useCallback((v: HTMLVideoElement | null) => {
